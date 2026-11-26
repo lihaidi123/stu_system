@@ -1,0 +1,239 @@
+#AOCI-CODE-VOLUME: 1
+
+===/<repository>/===
+AGENTS.md[SC8T]: F:规定学生成绩系统开发与验证约束 | R:code:docs/开发文档.md,code:docs/TASKS.md | A:约束每轮开发审查和收尾 | S:AOCI语义必须按实时机器签发Plan、证据和批次创作，不得手工改写索引
+.gitattributes[FC3T]: F:为仓库文件统一跨平台行尾属性 | R:- | A:- | S:-
+.gitignore[FC3T]: F:排除本机凭据、IDE配置、依赖与构建产物 | R:- | A:提供仓库工作区忽略规则 | S:application-local.yml和IDE项目目录保持未跟踪
+README.md[SC5T]: F:说明本地数据库、管理员初始化恢复和前后端启动 | R:code:docs/API.md,code:docs/TASKS.md,code:src/main/java/edu/stusystem/StudentSystemApplication.java,code:frontend/vite.config.js | A:指引开发者配置依赖、运行并恢复本地系统 | S:恢复口令仅由临时环境变量提供；Vite代理目标可用STU_SYSTEM_API_PROXY_TARGET本地覆盖
+application-local.example.yml[FC4T]: F:提供不含密钥的本地MySQL、Redis和头像存储配置样例 | R:code:src/main/resources/application.yml,code:src/main/java/edu/stusystem/service/AvatarStorageProperties.java | A:复制后填入本机连接与可选COS凭据 | S:COS凭据样例留空，不得写入版本控制
+pom.xml[FC7T]: F:锁定Boot 4后端构建及数据、安全和集成依赖 | R:code:docs/adr/0001-runtime-compatibility.md,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:Maven解析、编译和打包应用 | S:MyBatis-Plus须使用Boot 4专用starter
+
+===/<repository>/docs/===
+API.md[SC6T]: F:记录REST接口、安全授权与文件处理契约 | R:code:src/main/java/edu/stusystem/api/DomainController.java,code:docs/开发文档.md | A:维护接口联调路径、稳定错误和实现边界 | S:认证状态不可核实时拒绝请求并返回503
+ARCHITECTURE.md[SC5T]: F:定义学生成绩系统后端分层职责、当前包布局、测试源码镜像结构与数据库边界 | R:code:docs/adr/0001-runtime-compatibility.md,code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java | A:指导控制器、应用服务、实体、映射器、测试和基础设施演进 | S:业务服务不得执行SQL，事务审计与BEFORE_COMMIT派生仍由代理服务和事件监听器维护
+COMPONENT_SOURCES.md[SC4T]: F:记录前端组件检索、选型、不采用理由及证据边界 | R:code:docs/DESIGN.md,code:frontend/src/RoleWorkspace.vue,code:frontend/src/login.css | A:维护外部组件来源、许可与工作台依赖说明 | S:静态页面或浏览器夹具截图不证明后端权限和真实API写入
+DATA_MODEL.md[SC6T]: F:说明实体关系、数据库结构和事务派生约束 | R:code:src/main/resources/db/migration/V1__identity_and_teaching.sql,code:src/main/java/edu/stusystem/service/IdentityService.java,code:docs/开发文档.md | A:指导数据关系和一致性实现 | S:登录与敏感验证限流状态在Redis；头像对象键不返回客户端
+DESIGN.md[SC4T]: F:规定角色工作台层级、组件选型与界面验收要求 | R:code:docs/开发文档.md,code:docs/COMPONENT_SOURCES.md,code:frontend/src/NewWorkspace.vue,code:frontend/src/new-workspace.css | A:指导界面实现及视觉验证 | S:关键页面需以ego-browser在指定视口留存证据
+REQUIREMENTS.md[SC5T]: F:追踪系统需求范围、实现状态与验收缺口 | R:code:docs/开发文档.md,code:docs/TASKS.md | A:汇总需求编号和验证进度 | S:需求状态只能依据实际验证结果更新
+TASKS.md[SC7T]: F:记录当前后端包结构、目录整理、实际验证、剩余需求与后续步骤 | R:code:AGENTS.md,code:docs/ARCHITECTURE.md,code:docs/TESTING.md,code:docs/NEXT-STAGE-HANDOFF.md | A:提供跨阶段的可追溯开发状态和后续步骤 | S:本日志曾意外截断并依据其他交接文档重建，不能视为旧版逐字恢复
+TESTING.md[SC5T]: F:定义需求验收、数据隔离和浏览器证据记录规则 | R:code:docs/开发文档.md,code:docs/TASKS.md,code:docs/evidence/stage4/README.md | A:指导测试并记录可复核结果 | S:Stage 3和Stage 4破坏性夹具必须使用各自专用schema前缀
+开发文档.md[SC8L]: F:定义学生成绩系统完整需求、领域规则与验收基线 | R:code:AGENTS.md,code:docs/REQUIREMENTS.md | A:作为独立实现的规范来源 | S:本机数据库密码只配置在未跟踪的本地文件中，不得记入规格或版本控制
+STAGE-3-HANDOFF.md[SC5T]: F:交接成绩一致性阶段的实现状态和验证缺口 | R:code:docs/开发文档.md,code:docs/TASKS.md,code:docs/TESTING.md | A:续接第三阶段实现与验收 | S:历史MySQL通过记录不证明后续源码修改仍通过
+STAGE-3-REMAINING-HANDOFF.md[SC6T]: F:交接第三阶段验收结果、验证证据与后续阶段边界 | R:code:docs/TASKS.md,code:docs/adr/0002-grade-consistency-locking.md,code:src/test/java/edu/stusystem/service/GradeConsistencyMySqlTest.java | A:保留阶段关闭依据及后续延期项 | S:隔离测试夹具会清理数据库，连接目标必须匹配stu_stage3_test前缀
+STAGE-3-ROADMAP.md[SC5T]: F:记录第三阶段成绩一致性实现和验收证据 | R:code:docs/开发文档.md,code:docs/TASKS.md,code:docs/TESTING.md | A:汇总AOP、QA测试、构建和OpenAPI检查结果 | S:QA-15用户与Excel导入子项明确延期且不计为已覆盖
+STAGE-4-ROADMAP.md[SC6T]: F:规划账户成绩文件、个人中心与头像阶段的依赖和验收 | R:code:docs/开发文档.md,code:docs/TASKS.md,code:docs/TESTING.md,code:docs/API.md | A:拆分实施顺序并汇总当前阶段验收证据 | S:安全前置项须以实际故障和集成测试证据判定
+STAGE-4-HANDOFF.md[SC5S]: F:交接第四阶段实现、桌面优化、最终验收和后续边界 | R:code:docs/TASKS.md,code:docs/STAGE-4-ROADMAP.md,code:docs/evidence/stage4/README.md | A:记录Stage 4最终证据并界定更广系统需求 | S:破坏性集成测试只能连接stu_stage4_test专用schema，不得使用本地stu_system配置
+REMAINING-WORK.md[SC5T]: F:区分已验收的Stage 4与尚未完成的系统级产品需求 | R:code:docs/TASKS.md,code:docs/REQUIREMENTS.md,code:docs/STAGE-4-HANDOFF.md,code:docs/STAGE-4-ROADMAP.md | A:交接已完成证据、开放需求与后续分阶段设计 | S:Stage 4完成不代表CAPTCHA、四角色完整工作流或QA-22全视口验收完成
+NEXT-STAGE-HANDOFF.md[SC5T]: F:交接Stage 4之后CAPTCHA、四角色流程和QA-22的分阶段范围 | R:code:AGENTS.md,code:docs/开发文档.md,code:docs/REQUIREMENTS.md,code:docs/API.md,code:docs/TASKS.md | A:指导后续需求盘点、设计评审和验收顺序 | S:CAPTCHA契约设计评审前不得改动认证接口行为
+FRONTEND-REPLACEMENT.md[SC5S]: F:规定Vue角色工作台替换关系、流程范围、界面约束与验收标准 | R:code:docs/开发文档.md,code:docs/API.md,code:docs/DESIGN.md,code:frontend/src/RoleWorkspace.vue | A:指导工作台独立实现并跟踪真实服务验收缺口 | S:菜单和页面存在不能证明服务端授权或角色流程已验收
+
+===/<repository>/docs/adr/===
+0001-initial-architecture.md[SC4T]: F:记录首轮Java和模块化技术路线选择 | R:code:docs/开发文档.md | A:说明Java 23基线的选择原因 | S:框架依赖兼容性需以官方核验和实际构建结果为证
+0001-runtime-compatibility.md[SC6T]: F:记录Java 23、Boot 4及关键库版本的兼容证据 | R:code:pom.xml,code:docs/adr/0001-initial-architecture.md,code:src/main/java/edu/stusystem/service/AvatarImageValidator.java | A:解释版本锁定及兼容缺口 | S:MySQL 9.6运行迁移成功，但Flyway已验证上限为8.1
+0002-grade-consistency-locking.md[SC6T]: F:记录成绩和学生事务的锁顺序、派生更新及审计决策 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/GradeDerivationAspect.java,code:src/main/java/edu/stusystem/service/AuditAspect.java | A:解释并发一致性策略及其验证状态 | S:先锁学生再按ID升序锁班级，避免调班与成绩写入读取不一致归属
+
+===/<repository>/frontend/===
+index.html[EU3T]: F:提供Vue应用挂载容器和中文文档元信息 | R:code:frontend/src/main.js | A:浏览器加载前端入口 | S:-
+package.json[FC5T]: F:声明Vue前端运行和构建依赖 | R:code:frontend/package-lock.json,code:frontend/vite.config.js | A:npm解析脚本与依赖版本范围 | S:构建产物目前仍有超过500KB的JavaScript主chunk警告
+vite.config.js[FC4T]: F:配置Vue插件和Vite本地代理开发服务器 | R:code:frontend/src/main.js,code:README.md | A:默认转发API到8080并支持隔离目标覆盖 | S:覆盖仅在设置STU_SYSTEM_API_PROXY_TARGET时生效，未设置仍代理localhost:8080
+
+===/<repository>/frontend/src/===
+App.vue[AU7T]: F:呈现登录表单、令牌生命周期并异步加载角色工作台 | R:code:frontend/src/RoleWorkspace.vue,code:src/main/java/edu/stusystem/controller/AuthController.java,code:src/main/java/edu/stusystem/common/JwtService.java | A:认证成功后建立会话并按需挂载工作台 | S:客户端路由只控制呈现，服务端仍独立认证授权
+main.js[EA4T]: F:加载Element Plus、登录及工作台样式并挂载Vue应用 | R:code:frontend/src/App.vue,code:frontend/src/login.css,code:frontend/src/role-workspace.css | A:创建单页应用并连接根挂载点 | S:-
+RoleWorkspace.vue[AU7L]: F:承载角色导航、教学目录、账户成绩工作流与个人中心 | R:code:frontend/src/App.vue,code:frontend/src/role-workspace.css,code:src/main/java/edu/stusystem/controller/GradeController.java,code:src/main/java/edu/stusystem/service/DomainService.java | A:按当前用户角色呈现列表、筛选、表单和文件操作 | S:前端角色菜单和传入标识不得替代后端范围校验
+login.css[CU5T]: F:定义登录表单与认证页的布局、状态和窄屏样式 | R:code:frontend/src/App.vue,code:frontend/src/main.js | A:保持入口认证表单在不同视口下可读可操作 | S:-
+role-workspace.css[CU5T]: F:定义工作台导航、内容区、表格、弹层和角色页面的共享样式 | R:code:frontend/src/RoleWorkspace.vue,code:docs/DESIGN.md | A:维持桌面密集工作流的间距、颜色和响应式边界 | S:宽表格须在所属区域滚动，避免整页横向溢出
+
+===/<repository>/src/main/java/edu/stusystem/===
+StudentSystemApplication.java[EA5T]: F:启动应用并提供本地管理员初始化与恢复命令 | R:code:edu/stusystem/service/IdentityService.java | A:启动常规服务或运行一次性账户维护 | S:恢复模式仅local且Web只绑定127.0.0.1临时端口
+
+===/<repository>/src/main/java/edu/stusystem/service/===
+AdminBootstrap.java[EA5T]: F:提供本地管理员首次初始化参数入口 | R:code:src/main/java/edu/stusystem/service/IdentityService.java | A:读取显式启动参数并调用管理员创建 | S:口令不记录日志且存在管理员时初始化被拒绝
+DomainService.java[CG5T]: F:兼容既有调用并将请求转发给学生、成绩、查询和派生服务 | R:code:src/main/java/edu/stusystem/service/StudentService.java,code:src/main/java/edu/stusystem/service/GradeService.java,code:src/main/java/edu/stusystem/service/DerivedDataService.java | A:维持旧调用契约并委托独立用例实现 | S:不承载SQL，事务审计必须经独立服务Bean代理
+IdentityService.java[AI7M]: F:认证账户、资料、角色状态与凭证生命周期并执行限流和恢复 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/common/JwtService.java,code:src/main/java/edu/stusystem/service/AtomicRateLimitService.java,code:src/main/java/edu/stusystem/filter/BearerTokenFilter.java | A:编排登录、令牌撤销、账户修改和受审计密码操作 | S:角色状态密码和学生绑定修改递增auth_version使旧令牌失效
+AuditService.java[PB6T]: F:将脱敏操作事件委派给审计Mapper并在独立事务保存 | R:code:src/main/java/edu/stusystem/aop/AuditAspect.java,code:src/main/java/edu/stusystem/mapper/audit/AuditEventMapper.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:隔离审计持久化失败与原业务结果 | S:REQUIRES_NEW事务写入，不接受密码令牌或请求体
+GradeGpaCalculation.java[KB3T]: F:承载分数及其服务器计算GPA结果 | R:code:src/main/java/edu/stusystem/service/GradeGpaCalculator.java,code:src/main/java/edu/stusystem/service/DomainService.java | A:在成绩持久化调用间传递不可变计算值 | S:-
+GradeGpaCalculator.java[KB5T]: F:提供经Spring代理执行的单科GPA计算入口 | R:code:src/main/java/edu/stusystem/service/GradeGpaAspect.java,code:src/main/java/edu/stusystem/service/DomainService.java | A:将成绩写入委托给GPA切面 | S:方法体依赖GradeGpaAspect环绕通知，未代理调用会直接失败
+GradeMetrics.java[KB6T]: F:汇总成绩记录的计数分数有效权重绩点和学分 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:docs/开发文档.md | A:按成绩事实计算统一派生指标 | S:有效权重为零时加权平均和GPA返回null而不伪造为零
+GradeRanking.java[KB6T]: F:按未舍入加权均分生成竞赛排名 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/resources/db/migration/V2__class_term_ranking.sql | A:精确比较加权分子分母并分配并列名次 | S:用交叉相乘比较比值，避免舍入改变名次
+AtomicRateLimitService.java[CS6T]: F:以Redis Lua原子维护失败窗口与账户限流锁 | R:code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/service/SensitivePasswordVerificationService.java | A:提供失败计数、锁定、清理和不可逆标识摘要键 | S:首次失败与达到阈值后的锁定分别计时，Redis不可用返回503
+PasswordPolicy.java[CS5T]: F:统一校验密码长度、字符类别及其与用户名的差异 | R:code:src/main/java/edu/stusystem/service/DomainCreateService.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:供账户创建、管理员初始化和密码变更用例复用 | S:原始密码不隐式trim，至少满足四类字符中的三类
+SpreadsheetUploadPolicy.java[CS6S]: F:限制XLSX类型、文件体积和ZIP展开资源后再交给POI | R:code:src/main/java/edu/stusystem/common/ApiException.java,code:src/main/java/edu/stusystem/service/XlsxWorkbookReader.java,code:docs/API.md | A:执行文件签名和OOXML压缩包预检 | S:单项展开10MiB、总展开64MiB且最多256项，超限拒绝
+AccountImportService.java[DB6M]: F:解析账户工作簿并按行创建、跳过或汇总失败结果 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/PasswordPolicy.java,code:src/main/java/edu/stusystem/service/XlsxWorkbookReader.java,code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java | A:复用事务账户创建和学生档案绑定并返回安全行报告 | S:临时密码绝不进入行报告，既有身份只跳过不重置密码
+AvatarCleanupService.java[AR5T]: F:定时重试头像对象清理队列中的到期任务 | R:code:src/main/java/edu/stusystem/service/AvatarMetadataService.java,code:src/main/java/edu/stusystem/service/AvatarStorageRegistry.java | A:检查对象未被激活引用后调用对应存储删除 | S:存储或队列更新失败保留任务并安排退避重试
+AvatarImageValidator.java[CS6T]: F:校验头像声明类型、内容签名、真实解码结果与资源上限 | R:code:src/main/java/edu/stusystem/service/AvatarService.java,code:pom.xml,code:docs/开发文档.md | A:在对象存储前安全识别JPEG、PNG、GIF及WebP图像 | S:WebP必须由解码器读取像素，不能仅凭RIFF/WEBP头放行
+AvatarMetadataService.java[PS6T]: F:事务协调头像引用切换、清理任务排队和失败退避 | R:code:src/main/java/edu/stusystem/mapper/avatar/AvatarMetadataMapper.java,code:src/main/resources/db/migration/V5__avatar_storage_and_cleanup.sql,code:src/main/java/edu/stusystem/service/AvatarService.java,code:src/main/java/edu/stusystem/service/AvatarCleanupService.java | A:维护owner头像元数据并安排旧对象重试清理 | S:删除对象前确认无活动头像引用，失败任务保留并退避
+AvatarService.java[AB6T]: F:编排认证账户头像替换、读取和移除流程 | R:code:src/main/java/edu/stusystem/service/AvatarImageValidator.java,code:src/main/java/edu/stusystem/service/AvatarStorageRegistry.java,code:src/main/java/edu/stusystem/service/AvatarMetadataService.java | A:先上传新对象再切换引用并清理旧对象 | S:元数据提交失败时旧头像引用不变，新对象由预置清理任务回收
+AvatarStorage.java[CI5T]: F:定义头像对象存储写入、读取和删除接口 | R:code:src/main/java/edu/stusystem/service/LocalAvatarStorage.java,code:src/main/java/edu/stusystem/service/CosAvatarStorage.java | A:隔离头像业务服务与底层存储实现 | S:-
+AvatarStorageProperties.java[FC4T]: F:读取头像本地目录、COS区域、桶和密钥配置 | R:code:src/main/java/edu/stusystem/service/CosAvatarStorage.java,code:src/main/java/edu/stusystem/service/LocalAvatarStorage.java | A:提供student.avatar配置绑定属性 | S:密钥属性仅供服务端COS客户端使用
+AvatarStorageRegistry.java[CI5T]: F:按服务端provider配置和历史元数据选择头像存储适配器 | R:code:src/main/java/edu/stusystem/service/AvatarStorage.java,code:src/main/java/edu/stusystem/service/AvatarStorageProperties.java,code:src/main/java/edu/stusystem/service/LocalAvatarStorage.java,code:src/main/java/edu/stusystem/service/CosAvatarStorage.java | A:将头像用例与本地及COS对象存储实现解耦 | S:-
+CosAvatarStorage.java[CI6T]: F:通过腾讯COS客户端上传、读取和删除头像对象 | R:code:src/main/java/edu/stusystem/service/AvatarStorage.java,code:src/main/java/edu/stusystem/service/AvatarStorageProperties.java,code:pom.xml | A:将对象操作适配到统一头像存储接口 | S:缺少COS密钥、区域或桶配置时应用拒绝启用COS适配器
+GradeImportService.java[DB6T]: F:解析成绩工作簿并将稳定ID批次交给成绩用例原子校验写入 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/XlsxWorkbookReader.java,code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java | A:按行解析学号课程学期并一次委派完整成绩批次 | S:关联数据不可用返回503，不能伪装成文件行错误
+LocalAvatarStorage.java[CI5T]: F:在应用临时目录以原子文件替换保存头像对象 | R:code:src/main/java/edu/stusystem/service/AvatarStorage.java,code:src/main/java/edu/stusystem/service/AvatarStorageProperties.java | A:提供本机开发用头像存储实现 | S:对象键只允许单段文件名并解析在配置根目录内
+SensitivePasswordVerificationService.java[CS6T]: F:验证本人当前密码并按账户执行敏感操作失败限流 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/AtomicRateLimitService.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:为资料验证和改密提供一次性凭据检查 | S:三次失败锁五分钟，Redis或认证状态不可用时拒绝操作
+XlsxWorkbookReader.java[CG6T]: F:解析有界XLSX单表并保留源行号和单元格类型 | R:code:src/main/java/edu/stusystem/service/SpreadsheetUploadPolicy.java,code:src/main/java/edu/stusystem/service/AccountImportService.java,code:src/main/java/edu/stusystem/service/GradeImportService.java | A:预检压缩包并拒绝公式和错误单元格 | S:公式单元格不求值，源记录行号随解析结果保留
+XlsxWorkbookWriter.java[CG6T]: F:生成有界XLSX导入模板和安全数据导出 | R:code:src/main/java/edu/stusystem/controller/AdminAccountController.java,code:src/main/java/edu/stusystem/controller/GradeController.java,code:src/main/java/edu/stusystem/service/SpreadsheetUploadPolicy.java | A:限制行列和文本体量并将用户值写为字符串单元格 | S:导出文本显式写为字符串以防公式执行
+DerivedDataService.java[AB7S]: F:事务协调人数同步、学生汇总和班级学期排名派生投影 | R:code:src/main/java/edu/stusystem/mapper/derived/DerivedDataMapper.java,code:src/main/java/edu/stusystem/aop/GradeDerivationAspect.java,code:src/main/java/edu/stusystem/common/event/GradeChanged.java | A:按稳定顺序加锁并在提交前重算受影响投影 | S:派生写入与成绩事实同事务，失败回滚原业务操作
+DomainCreateService.java[AB6S]: F:校验管理员创建目录、账户、学生资料及教学授权关系 | R:code:src/main/java/edu/stusystem/mapper/teaching/TeachingDataMapper.java,code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/StudentService.java | A:在单一事务协调密码哈希、稳定ID关联和目录持久化 | S:学生账户创建先锁定未绑定档案，再建账户并回填双向绑定
+GradeAnalyticsService.java[KA6S]: F:从角色范围成绩事实计算均分绩点、分数段、课程均值和学期趋势 | R:code:src/main/java/edu/stusystem/service/GradeMetrics.java,code:src/main/java/edu/stusystem/service/GradeQueryService.java,code:docs/开发文档.md | A:集中实现分析概览中的派生统计结果 | S:仅使用后端已授权查询返回的成绩事实，不另行扩展数据范围
+GradeQueryService.java[DB7S]: F:执行角色范围成绩分页、导出、摘要、排名与分析用例 | R:code:src/main/java/edu/stusystem/mapper/grade/GradeReadMapper.java,code:src/main/java/edu/stusystem/service/GradeAnalyticsService.java | A:校验筛选参数并编排范围查询、统计锁与导出限制 | S:教师仅限授权班级和课程交集，学生请求强制绑定本人
+GradeService.java[DB7M]: F:校验并事务写入成绩单条批量增改删用例 | R:code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java,code:src/main/java/edu/stusystem/service/GradeGpaCalculator.java,code:src/main/java/edu/stusystem/common/event/GradeChanged.java | A:执行范围检查、稳定顺序加锁、版本冲突检查并发布派生事件 | S:教师范围为授权班级课程交集，更新同时授权旧记录和新目标
+StudentQueryService.java[DB5T]: F:编排学生目录的身份范围、分页校验和管理员列表查询 | R:code:src/main/java/edu/stusystem/mapper/student/StudentQueryMapper.java,code:src/main/java/edu/stusystem/service/DomainService.java | A:把服务端主体角色和筛选参数传给学生查询映射器 | S:学生身份仅能查询本人档案
+StudentService.java[DB7M]: F:事务处理学生档案新增、批量增删改、转班及账户绑定 | R:code:src/main/java/edu/stusystem/mapper/student/StudentProfileRepository.java,code:src/main/java/edu/stusystem/common/event/StudentCensusChanged.java,code:src/main/java/edu/stusystem/common/event/GradeChanged.java | A:执行管理员校验、引用保护、加锁并发布派生事件 | S:学生先按ID升序锁定再锁班级，转班更新旧新班人数和既有排名
+TeachingAdminService.java[DA6T]: F:执行教学目录选项、账户导出、班级统计和教学授权管理用例 | R:code:src/main/java/edu/stusystem/mapper/teaching/TeachingAdminMapper.java,code:src/main/java/edu/stusystem/service/DomainService.java | A:依据当前角色验证授权并编排目录查询和导出限制 | S:教师课程班级选项及辅导员班级选项分别受服务端授权约束
+
+===/<repository>/src/main/resources/===
+application.yml[FC5T]: F:设置服务时区、迁移、健康检查与请求文件限额 | R:code:src/main/resources/application-local.yml,code:pom.xml | A:提供Spring Boot基础运行配置 | S:单文件multipart限10 MiB并统一限制请求体
+
+===/<repository>/src/main/resources/db/migration/===
+V1__identity_and_teaching.sql[PB7S]: F:建立身份、教学范围、成绩与派生汇总关系表 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:由Flyway创建全新stu_system关系结构 | S:成绩以学生课程学期唯一，学分成绩使用DECIMAL，令牌撤销以JTI为主键
+V2__grade_rankings.sql[PB6T]: F:建立班级学期排名派生表及其外键和查询索引 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/GradeRanking.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:由Flyway创建可按班级学期读取的排名投影 | S:排名投影不保存零有效权重学生，完整班级名单由查询左连接补齐
+V3__preserve_fractional_assessment_weights.sql[PB5T]: F:扩大学期汇总与排名有效权重列的小数精度 | R:code:src/main/resources/db/migration/V2__grade_rankings.sql,code:src/main/java/edu/stusystem/service/DomainService.java | A:由Flyway保留考查课程的半学分有效权重 | S:-
+V4__account_contact_fields.sql[PI6T]: F:为账户增加可空邮箱手机号及唯一索引 | R:database://stu_system/identity/iam_account,code:src/main/java/edu/stusystem/service/IdentityService.java | A:由Flyway扩展账户联系方式约束 | S:MySQL唯一索引允许多个NULL，非空值全局唯一
+V5__avatar_storage_and_cleanup.sql[PB6T]: F:建立账户头像对象元数据和可重试清理队列 | R:code:src/main/java/edu/stusystem/service/AvatarMetadataService.java,code:src/main/java/edu/stusystem/service/AvatarService.java | A:由Flyway创建owner唯一引用和清理任务索引 | S:头像引用外键随账户删除级联；对象键不对外暴露
+
+===/<repository>/src/test/java/edu/stusystem/service/===
+GradeConsistencyMySqlTest.java[TB7L]: F:验证成绩事务派生、学生生命周期、并发锁和授权HTTP行为 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/controller/GradeController.java,code:src/main/java/edu/stusystem/controller/StudentAdminController.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:在专用MySQL schema检查一致性和数据范围 | S:连接URL必须使用stu_stage3_test前缀，测试仅清理该隔离schema
+GradeMetricsTest.java[TB5T]: F:验证成绩汇总、考查半权重和零权重空值规则 | R:code:src/main/java/edu/stusystem/service/GradeMetrics.java,code:docs/开发文档.md | A:用固定十进制样例检查统计公式 | S:-
+GradeRankingTest.java[TB5T]: F:验证精确加权排名、并列跳号及学期隔离 | R:code:src/main/java/edu/stusystem/service/GradeRanking.java,code:docs/开发文档.md | A:用定点分子分母样例校验排名算法 | S:-
+AtomicRateLimitServiceRedisTest.java[TS6S]: F:验证Redis限流计数锁定时效及连接故障关闭行为 | R:code:src/main/java/edu/stusystem/service/AtomicRateLimitService.java | A:使用随机测试键和隔离Redis端点检查并发限流 | S:拒绝连接测试固定用端口1，真实服务端点仅由REDIS_TEST_HOST和REDIS_TEST_PORT配置
+Stage4AccountSecurityMySqlTest.java[TI7L]: F:验证Stage 4账户、成绩文件、资料、安全失败路径和审计脱敏 | R:code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/controller/AdminAccountController.java,code:src/main/java/edu/stusystem/controller/GradeController.java | A:在专用MySQL schema和隔离Redis执行MockMvc事务验收 | S:夹具只接受stu_stage4_test前缀并仅清理该schema业务表
+AccountImportServiceTest.java[TB4T]: F:验证账户工作簿逐行结果、重复跳过和角色拒绝 | R:code:src/main/java/edu/stusystem/service/AccountImportService.java,code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java | A:用XLSX工作簿检查结果计数和临时密码脱敏 | S:-
+AvatarImageValidatorTest.java[TS5T]: F:验证头像真实图像类型、声明MIME、资源大小与WebP解码 | R:code:src/main/java/edu/stusystem/service/AvatarImageValidator.java,code:pom.xml | A:覆盖有效图像和伪造内容拒绝 | S:-
+AvatarServiceTest.java[TS4T]: F:验证头像替换失败保留旧引用且清理失败进入重试队列 | R:code:src/main/java/edu/stusystem/service/AvatarService.java,code:src/main/java/edu/stusystem/service/AvatarMetadataService.java | A:检查存储适配器调用与owner元数据结果 | S:-
+GradeImportServiceTest.java[TB4T]: F:验证成绩导入保留文本学号并委派整批校验写入 | R:code:src/main/java/edu/stusystem/service/GradeImportService.java,code:src/main/java/edu/stusystem/service/XlsxWorkbookReader.java | A:检查稳定ID解析、分数精度和数字学号拒绝 | S:-
+LocalAvatarStorageTest.java[TR3T]: F:验证本地头像对象的写读删和路径穿越拒绝 | R:code:src/main/java/edu/stusystem/service/LocalAvatarStorage.java | A:使用临时目录检查对象生命周期 | S:-
+RedisLockProbe.java[TS3T]: F:在独立JVM读取指定Redis限流锁 | R:code:src/main/java/edu/stusystem/service/AtomicRateLimitService.java,code:src/test/java/edu/stusystem/service/Stage4AccountSecurityMySqlTest.java | A:为进程边界持久性集成测试提供子进程探针 | S:Redis主机端口继承REDIS_TEST_HOST与REDIS_TEST_PORT以保持测试隔离
+SensitivePasswordVerificationServiceTest.java[TS5T]: F:验证当前密码失败计数、达到阈值锁定和成功后清理 | R:code:src/main/java/edu/stusystem/service/SensitivePasswordVerificationService.java | A:使用隔离Redis核对账户失败计数边界 | S:-
+SpreadsheetUploadPolicyTest.java[TB5M]: F:验证XLSX上传签名、ZIP条目、压缩比例及总展开资源限制 | R:code:src/main/java/edu/stusystem/service/SpreadsheetUploadPolicy.java | A:生成工作簿样例检查大小边界和不可信内容拒绝 | S:累计展开样例由多个低于单项限值的文件组成但总量超过64MiB
+XlsxWorkbookReaderTest.java[TG4T]: F:验证XLSX读取保留长文本学号和源行号并拒绝公式或超行 | R:code:src/main/java/edu/stusystem/service/XlsxWorkbookReader.java | A:用生成工作簿检查单元格类型和批次边界 | S:-
+XlsxWorkbookWriterTest.java[TG4T]: F:验证导出用户文本始终为字符串并拒绝超行 | R:code:src/main/java/edu/stusystem/service/XlsxWorkbookWriter.java | A:重开生成工作簿检查公式安全与行数边界 | S:-
+BrowserAcceptanceWorkbookFixtureTest.java[TB4T]: F:生成并回读真实API浏览器验收用账户和成绩工作簿 | R:code:src/main/java/edu/stusystem/service/AccountImportService.java,code:src/main/java/edu/stusystem/service/GradeImportService.java | A:把合成XLSX夹具写入构建输出目录 | S:仅在显式运行测试时生成，输出位于target/browser-acceptance-fixtures
+RedisServiceDisconnectAcceptanceTest.java[TS5T]: F:验证指定隔离Redis进程断开后限流服务返回不可用 | R:code:src/main/java/edu/stusystem/service/AtomicRateLimitService.java | A:仅在显式验收开关下终止传入的目标进程 | S:必须显式设REDIS_DISCONNECT_ACCEPTANCE=true并限定REDIS_TEST_SERVER_PID
+
+===/<repository>/docs/evidence/stage4/===
+README.md[SC4T]: F:区分Stage 4历史静态夹具与最终真实API验收证据 | R:code:docs/evidence/stage4/ego/round-04.mjs,code:docs/evidence/stage4/ego/round-07.mjs,code:docs/TASKS.md,code:docs/TESTING.md | A:记录桌面工作流截图、审查结果与阶段边界 | S:旧静态夹具截图不代表后端验收；最终真实API截图和操作结果单独记录
+
+===/<repository>/docs/evidence/stage4/ego/===
+round-01.mjs[XQ4T]: F:在ego-browser中打开Stage 4本地界面并记录页面状态 | R:code:frontend/src/App.vue | A:创建桌面审查task space并输出初始快照 | S:-
+round-02.mjs[XQ3T]: F:检查ego-browser会话与截图API能力 | R:- | A:读取task space页面清单和内置帮助 | S:-
+round-03.mjs[XQ4T]: F:设置桌面视口并截取Stage 4登录页 | R:code:frontend/src/App.vue | A:保存登录页面截图和浏览器视口尺寸 | S:-
+round-04.mjs[XQ4T]: F:通过浏览器内静态API夹具预览Stage 4管理员界面 | R:code:frontend/src/App.vue | A:输出虚拟账户角色和成绩数据以检查工作台布局 | S:夹具仅存在于当前浏览器task space，不调用后端或写测试数据
+round-05.mjs[XQ4T]: F:截取并检查Stage 4账户导入导出桌面页面 | R:code:frontend/src/App.vue,code:frontend/src/stage4.css | A:保存1440x900账户页全屏图并输出页面语义快照 | S:-
+round-06.mjs[XQ4T]: F:检查成绩文件和个人中心桌面页面 | R:code:frontend/src/App.vue,code:frontend/src/stage4.css | A:保存1440x900与1280x800视口截图 | S:-
+round-07.mjs[XQ4T]: F:重截账户、成绩和个人中心Stage 4桌面页面 | R:code:frontend/src/App.vue,code:frontend/src/stage4.css | A:输出1440x900及1280x800全页截图 | S:-
+round-09.mjs[XQ3T]: F:查询已有ego-browser task space用于恢复本轮截图会话 | R:- | A:读取已有浏览器空间身份和归属 | S:-
+round-10-real-api.mjs[XQ4T]: F:从测试夹具读取合成管理员凭据并打开隔离真实API登录页 | R:code:frontend/src/App.vue,code:src/test/java/edu/stusystem/service/Stage4AccountSecurityMySqlTest.java | A:登录隔离工作区并记录初始语义快照 | S:凭据仅来自本地测试夹具且脚本不打印凭据
+round-11-real-api-workspaces.mjs[XQ4T]: F:检查隔离真实API账户成绩和个人中心工作区并请求文件下载 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:在1440x900与1280x800截图并删除临时下载 | S:下载内容不留在验收证据目录
+round-12-real-api-profile-security.mjs[XQ4T]: F:通过隔离API执行用户名联系人头像和改密工作流 | R:code:frontend/src/DashboardView.vue,code:src/main/java/edu/stusystem/service/IdentityService.java | A:验证资料操作和重新登录 | S:新口令随机生成且不打印
+round-13-real-api-password-reauth.mjs[XQ4T]: F:验证当前密码改密后登出并用新凭据登录 | R:code:frontend/src/DashboardView.vue,code:src/main/java/edu/stusystem/service/IdentityService.java | A:确认凭据失效后的交互 | S:新凭据不输出
+round-14-real-api-avatar-fix.mjs[XQ4T]: F:复核头像读取显示和默认头像恢复 | R:code:frontend/src/DashboardView.vue,code:src/main/java/edu/stusystem/service/AvatarService.java | A:确认隔离API图像加载与移除 | S:头像仅读取本人/me/avatar路由
+round-15-real-api-stable-captures.mjs[XQ4T]: F:等待账户成绩和资料数据加载后保存真实API稳定截图 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:捕获两种桌面视口下的真实工作区 | S:截图前确认数据加载而非瞬时空状态
+round-16-real-api-imports.mjs[XQ4T]: F:在隔离真实API导入合成账户和成绩并核验导出 | R:code:src/test/java/edu/stusystem/service/BrowserAcceptanceWorkbookFixtureTest.java,code:frontend/src/DashboardView.vue | A:请求导出文件并删除临时下载 | S:账户导入临时口令不打印
+round-17-real-api-imported-captures.mjs[XQ4T]: F:按导入计数条件截图真实账户和成绩列表 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:保存含导入行的稳定桌面页面 | S:测试重置schema后旧浏览器凭证失效需重新登录
+round-18-isolated-admin-relogin.mjs[XQ4T]: F:隔离schema重置后用测试夹具管理员恢复API会话 | R:code:frontend/src/App.vue,code:src/test/java/edu/stusystem/service/Stage4AccountSecurityMySqlTest.java | A:验证重新登录入口 | S:合成凭据不输出
+round-19-final-real-api-captures.mjs[XQ4T]: F:按实际账户成绩条数截图导入后的真实API页面 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:保存导入成功态的两个尺寸截图 | S:捕获前等待账户和成绩行数符合实际响应
+round-20-final-heading-review.mjs[XQ4T]: F:检查概览副标题和工作区标题并截图 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:复核账户和资料页层级 | S:概览保留说明且非概览不重复权限副标题
+round-21-final-accessibility-review.mjs[XQ4T]: F:尝试检查最终账户和资料页面可访问性 | R:code:frontend/src/DashboardView.vue,code:src/test/java/edu/stusystem/service/Stage4AccountSecurityMySqlTest.java | A:准备核验表单及键盘焦点 | S:浏览器可能复用已认证状态而跳过登录框，脚本应先读当前页面
+round-22-final-a11y-check.mjs[XQ4T]: F:验证工作区标题、资料字段名称和键盘焦点 | R:code:frontend/src/DashboardView.vue,code:docs/evidence/stage4/README.md | A:检查非概览标题并以Tab确认焦点可见 | S:资料与密码输入提供显式aria-label
+
+===/<repository>/docs/superpowers/plans/===
+2026-11-22-stage4-account-files.md[SC5T]: F:分解共享XLSX和账户文件工作流的实现及验收任务 | R:code:docs/superpowers/specs/2026-11-22-stage4-completion-design.md,code:docs/STAGE-4-ROADMAP.md | A:指导账户文件子线按步骤实现与验证 | S:-
+
+===/<repository>/docs/superpowers/specs/===
+2026-11-22-stage4-completion-design.md[SC5T]: F:定义Stage 4账户成绩文件、个人中心和头像的架构与验收边界 | R:code:docs/STAGE-4-ROADMAP.md,code:docs/开发文档.md | A:约束跨模块实现顺序和失败恢复策略 | S:-
+
+===/<repository>/docs/evidence/new-workspace/===
+README.md[SC3T]: F:说明新工作台证据的页面视口、来源和验证局限 | R:code:docs/TASKS.md,code:frontend/src/RoleWorkspace.vue | A:区分登录外壳视觉检查与认证后真实API验收 | S:登录截图不证明身份授权、业务数据或写操作通过
+
+===/<repository>/src/main/java/edu/stusystem/aop/===
+AuditAspect.java[MB7T]: F:拦截审计标记用例并记录成功或失败的脱敏操作事件 | R:code:src/main/java/edu/stusystem/aop/Audited.java,code:src/main/java/edu/stusystem/service/AuditService.java | A:提取操作者目标和稳定错误码并隔离审计持久化失败 | S:不得记录请求体密码令牌或密钥，失败事件在业务异常后独立事务写入
+Audited.java[MB5T]: F:声明服务方法的审计动作、目标类型和目标参数位置 | R:code:src/main/java/edu/stusystem/aop/AuditAspect.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:为审计切面提供运行时方法元数据 | S:注解索引按零起算且不得把敏感入参作为审计字段
+GradeDerivationAspect.java[MB7T]: F:在业务事务提交前消费成绩变更和学生人数事件更新派生数据 | R:code:src/main/java/edu/stusystem/common/event/GradeChanged.java,code:src/main/java/edu/stusystem/common/event/StudentCensusChanged.java,code:src/main/java/edu/stusystem/service/DerivedDataService.java | A:把成绩汇总排名与人数同步绑定到原业务事务 | S:监听阶段为BEFORE_COMMIT，派生失败必须回滚触发事件的业务事务
+GradeGpaAspect.java[KB6T]: F:校验成绩边界并按分段规则计算单科绩点 | R:code:src/main/java/edu/stusystem/service/GradeGpaCalculator.java,code:src/main/java/edu/stusystem/service/GradeGpaCalculation.java,code:docs/开发文档.md | A:拦截Spring代理的绩点计算入口并返回不可变计算结果 | S:直接实例化或绕过代理调用计算器会失败，校验和计算依赖此切面
+
+===/<repository>/src/main/java/edu/stusystem/common/===
+ApiErrors.java[MN5T]: F:把参数、权限、业务和上传大小异常映射为统一API错误响应 | R:code:src/main/java/edu/stusystem/common/ApiException.java,code:src/main/java/edu/stusystem/config/SecurityConfig.java | A:提供稳定HTTP状态与业务错误码 | S:拒绝访问映射403，上传超限映射413且响应不含文件内容或堆栈
+ApiException.java[MD4T]: F:承载业务拒绝使用的HTTP状态、稳定错误码和安全消息 | R:code:src/main/java/edu/stusystem/common/ApiErrors.java,code:src/main/java/edu/stusystem/service/GradeService.java | A:在应用层传播可映射的API错误 | S:-
+CurrentUser.java[CI4T]: F:保存请求内账户角色版本和可选学生绑定身份 | R:code:src/main/java/edu/stusystem/filter/BearerTokenFilter.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:为服务端授权与业务范围查询提供认证主体 | S:学生档案ID独立于账户ID
+JwtService.java[MS5T]: F:签发和校验含JTI、账户版本及角色的HMAC令牌 | R:code:src/main/java/edu/stusystem/filter/BearerTokenFilter.java,code:src/main/java/edu/stusystem/controller/AuthController.java | A:管理令牌声明与有效期解析 | S:签名密钥不足32字节时拒绝启动，撤销状态还需由身份仓储核验
+
+===/<repository>/src/main/java/edu/stusystem/common/event/===
+ClassTerm.java[CM4T]: F:表示班级与学期组成的排名重算范围 | R:code:src/main/java/edu/stusystem/common/event/GradeChanged.java,code:src/main/java/edu/stusystem/service/GradeService.java | A:在成绩变更事件中标识受影响班级投影 | S:-
+GradeChanged.java[MB5T]: F:传递需要更新的学生学期汇总和班级学期排名范围 | R:code:src/main/java/edu/stusystem/common/event/StudentTerm.java,code:src/main/java/edu/stusystem/common/event/ClassTerm.java,code:src/main/java/edu/stusystem/aop/GradeDerivationAspect.java | A:触发事务提交前派生数据重算 | S:必须在成绩事实事务内发布并由BEFORE_COMMIT监听
+StudentCensusChanged.java[MB4T]: F:携带新增删除或转班后需要同步人数的班级ID集合 | R:code:src/main/java/edu/stusystem/aop/GradeDerivationAspect.java,code:src/main/java/edu/stusystem/service/StudentService.java | A:在档案变更事务提交前触发班级人数投影更新 | S:事件仅在事务中生效，监听器于BEFORE_COMMIT处理
+StudentTerm.java[CM4T]: F:表示学生与学期组成的汇总重算范围 | R:code:src/main/java/edu/stusystem/common/event/GradeChanged.java,code:src/main/java/edu/stusystem/service/DerivedDataService.java | A:标识成绩变更后需重算的学生汇总投影 | S:-
+
+===/<repository>/src/main/java/edu/stusystem/config/===
+SecurityConfig.java[MS7T]: F:配置无状态Bearer认证、过滤器链、方法级授权和认证入口 | R:code:src/main/java/edu/stusystem/filter/BearerTokenFilter.java,code:src/main/java/edu/stusystem/common/ApiErrors.java,code:src/main/java/edu/stusystem/controller/AuthController.java | A:启用方法安全并公开认证与健康文档路由 | S:未认证固定返回401且不可静默放宽保护路由
+
+===/<repository>/src/main/java/edu/stusystem/controller/===
+AdminAccountController.java[EI6T]: F:提供管理员账户目录创建授权导入导出及角色状态密码管理 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/service/AccountImportService.java | A:绑定账户管理HTTP契约并委派应用服务 | S:类级ADMIN授权，密码和临时口令不进入响应
+AnalyticsController.java[EA6T]: F:提供角色范围内的成绩概览分析接口 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/GradeQueryService.java | A:绑定学期班级课程筛选并委派分析用例 | S:统计范围由服务端身份和授权条件限定
+AuthController.java[EI6T]: F:处理登录、当前身份和Bearer凭证登出路由 | R:code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/common/JwtService.java | A:绑定登录请求DTO并签发或撤销认证令牌 | S:令牌撤销按JTI持久记录，响应不返回密码或密钥
+GradeController.java[EB6T]: F:提供成绩分页查询、增改删、排名及XLSX导入导出接口 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/GradeImportService.java | A:绑定成绩HTTP参数和文件响应并委派用例 | S:导入模板与导入端点限ADMIN或TEACHER，数据范围由服务端执行
+ProfileController.java[EI6T]: F:提供本人资料、联系方式、密码验证改密和头像接口 | R:code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/service/AvatarService.java | A:将认证主体绑定到个人资料和头像用例 | S:头像使用本人路由并返回no-store，不暴露存储对象键
+StudentAdminController.java[EB5T]: F:提供管理员学生档案分页、批量新增、编辑删除和账户绑定接口 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/StudentService.java | A:将学生管理HTTP路由委派给档案用例 | S:类级ADMIN授权，服务保留引用保护与旧新班级派生更新
+StudentController.java[EB5T]: F:提供学生目录、学生成绩摘要和本人学期成绩查询路由 | R:code:src/main/java/edu/stusystem/service/DomainService.java,code:src/main/java/edu/stusystem/service/GradeQueryService.java | A:将认证主体和筛选参数交给范围查询用例 | S:本人成绩路由要求STUDENT角色，服务端将数据限定为绑定档案
+TeachingAdminController.java[EB5T]: F:提供教学目录、范围选项、审计、班级统计及派生数据重建路由 | R:code:src/main/java/edu/stusystem/service/TeachingAdminService.java,code:src/main/java/edu/stusystem/service/DerivedDataService.java | A:把管理HTTP请求委派给管理和派生用例 | S:管理写入路由显式要求ADMIN，选项按当前角色返回
+
+===/<repository>/src/main/java/edu/stusystem/dto/===
+LoginRequest.java[CI4T]: F:承载登录标识与非空密码的HTTP请求字段 | R:code:src/main/java/edu/stusystem/controller/AuthController.java | A:在控制器绑定阶段执行基础字段校验 | S:密码只用于当前认证请求，不得序列化到响应或日志
+
+===/<repository>/src/main/java/edu/stusystem/entity/grade/===
+GradeRecord.java[DB6T]: F:表示稳定标识关联的成绩事实、学分快照、分数绩点和版本 | R:code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java,code:src/main/java/edu/stusystem/service/GradeService.java | A:在成绩用例与持久化层间传递不可变记录 | S:更新和删除必须用记录版本做比较并交换
+GradeRecordWrite.java[DB5T]: F:承载成绩写入所需学生课程学期学分快照考核分数和绩点 | R:code:src/main/java/edu/stusystem/service/GradeService.java,code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java | A:传递服务已校验的不可变成绩写值 | S:GPA由服务通过Spring代理计算后传入
+
+===/<repository>/src/main/java/edu/stusystem/entity/identity/===
+AccountLogin.java[DI6T]: F:承载登录候选的账户身份、密码哈希、角色状态、版本和学生绑定 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:在服务端认证流程内传递账户凭据记录 | S:密码哈希仅供服务端验证，不得进入API响应或日志
+AccountLoginState.java[DI4T]: F:承载登录时重新核验所需的账户状态和密码哈希 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:传递最小认证状态记录 | S:当前状态必须从持久化事实读取
+LockedAccount.java[DI5T]: F:承载账户变更前加锁读取的角色、状态、用户名、绑定和联系方式 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/IdentityService.java | A:为身份更新校验保留不可变前像 | S:并发管理员校验依赖数据库行锁读取
+
+===/<repository>/src/main/java/edu/stusystem/entity/student/===
+StudentProfile.java[DB6T]: F:表示稳定ID关联的学生编号、姓名、性别、学院、班级、专业和账户绑定 | R:code:src/main/java/edu/stusystem/mapper/student/StudentProfileRepository.java,code:src/main/java/edu/stusystem/service/StudentService.java | A:在学生档案用例和持久化层间传递不可变状态 | S:账户关联使用稳定ID，转班需更新旧新班人数与排名
+
+===/<repository>/src/main/java/edu/stusystem/filter/===
+BearerTokenFilter.java[MS7T]: F:验证Bearer签名、账户状态角色版本与撤销事实并建立请求主体 | R:code:src/main/java/edu/stusystem/common/JwtService.java,code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/config/SecurityConfig.java | A:为受保护请求设置Spring认证上下文 | S:认证状态查询失败返回503并清理上下文，不放行到应用控制器
+
+===/<repository>/src/main/java/edu/stusystem/mapper/audit/===
+AuditEventMapper.java[PB5T]: F:定义结构化审计事件写入契约 | R:code:src/main/java/edu/stusystem/service/AuditService.java,code:src/main/java/edu/stusystem/mapper/audit/JdbcAuditEventMapper.java | A:隔离审计用例与数据库写入 | S:事件仅接受脱敏操作元数据，不接收凭据字段
+JdbcAuditEventMapper.java[PB5T]: F:以JDBC将结构化操作事件写入audit_event | R:code:src/main/java/edu/stusystem/mapper/audit/AuditEventMapper.java,code:src/main/java/edu/stusystem/service/AuditService.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:实现审计持久化契约并映射数据库列 | S:审计失败的独立事务隔离由AuditService负责
+
+===/<repository>/src/main/java/edu/stusystem/mapper/avatar/===
+AvatarMetadataMapper.java[PB5T]: F:定义头像资产元数据与对象清理任务的持久化契约 | R:code:src/main/java/edu/stusystem/service/AvatarMetadataService.java,code:src/main/java/edu/stusystem/mapper/avatar/JdbcAvatarMetadataMapper.java | A:隔离头像生命周期服务与MySQL访问 | S:存储对象键仅供服务端读取清理，不得由API暴露
+JdbcAvatarMetadataMapper.java[PB5T]: F:读写头像对象元数据和清理重试队列表 | R:code:src/main/java/edu/stusystem/mapper/avatar/AvatarMetadataMapper.java,code:src/main/java/edu/stusystem/service/AvatarMetadataService.java,code:src/main/resources/db/migration/V5__avatar_storage_and_cleanup.sql | A:实现头像元数据映射及到期任务查询 | S:清理前由服务检查活动引用，失败任务保留并退避重试
+
+===/<repository>/src/main/java/edu/stusystem/mapper/derived/===
+DerivedDataMapper.java[PB7T]: F:定义学生汇总、班级人数和学期排名投影的数据访问契约 | R:code:src/main/java/edu/stusystem/service/DerivedDataService.java,code:src/main/java/edu/stusystem/mapper/derived/JdbcDerivedDataMapper.java | A:隔离派生规则计算与数据库操作 | S:事实和派生投影须在同一业务事务更新，排名保留精确加权分子分母
+JdbcDerivedDataMapper.java[PB7T]: F:读取成绩事实与排名候选并写入人数、汇总和排名投影 | R:code:src/main/java/edu/stusystem/mapper/derived/DerivedDataMapper.java,code:src/main/java/edu/stusystem/service/DerivedDataService.java,code:src/main/resources/db/migration/V2__grade_rankings.sql | A:执行派生数据Mapper的JDBC读写 | S:调用服务按稳定顺序取得学生班级锁后再更新投影
+
+===/<repository>/src/main/java/edu/stusystem/mapper/grade/===
+GradeReadMapper.java[PB7T]: F:定义角色范围成绩分页统计、排名和分析查询契约 | R:code:src/main/java/edu/stusystem/service/GradeQueryService.java,code:src/main/java/edu/stusystem/mapper/grade/JdbcGradeReadMapper.java | A:隔离成绩读用例和数据库查询实现 | S:教师查询须同时限制授权班级与课程，学生查询固定本人
+GradeRecordRepository.java[PB6T]: F:定义成绩锁定读取、关联ID解析、新增和版本条件更新删除接口 | R:code:src/main/java/edu/stusystem/service/GradeService.java,code:src/main/java/edu/stusystem/service/GradeImportService.java,code:src/main/java/edu/stusystem/mapper/grade/JdbcGradeRecordRepository.java | A:隔离成绩用例与成绩表SQL | S:修改前使用FOR UPDATE读取事实并以预期版本比较交换
+JdbcGradeReadMapper.java[PB7S]: F:执行成绩角色范围过滤分页统计和排名分析SQL | R:code:src/main/java/edu/stusystem/mapper/grade/GradeReadMapper.java,code:src/main/java/edu/stusystem/service/GradeQueryService.java | A:将认证角色筛选器映射为参数化JDBC查询 | S:教师同时约束授权班级和课程，学生仅查绑定档案
+JdbcGradeRecordRepository.java[PB6S]: F:执行成绩行锁读取、事实写入及导入关联ID解析 | R:code:src/main/java/edu/stusystem/mapper/grade/GradeRecordRepository.java,code:src/main/java/edu/stusystem/service/GradeService.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:把仓储接口映射到MySQL成绩事实表 | S:唯一冲突、FOR UPDATE和版本条件写共同保护并发变更
+
+===/<repository>/src/main/java/edu/stusystem/mapper/identity/===
+IdentityRepository.java[PI7T]: F:定义认证凭据、账户生命周期、资料和撤销记录的数据访问契约 | R:code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/java/edu/stusystem/service/SensitivePasswordVerificationService.java,code:src/main/java/edu/stusystem/mapper/identity/JdbcIdentityRepository.java | A:隔离身份应用服务与MySQL账户及撤销事实 | S:角色状态密码或学生绑定变化递增auth_version，撤销事实必须持久核验
+JdbcIdentityRepository.java[PI7S]: F:执行账户凭据状态、资料生命周期和令牌撤销记录的JDBC操作 | R:code:src/main/java/edu/stusystem/mapper/identity/IdentityRepository.java,code:src/main/java/edu/stusystem/service/IdentityService.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:实现身份仓储并映射账户和撤销表 | S:认证状态从MySQL核验，Redis异常不得放行已撤销凭据
+
+===/<repository>/src/main/java/edu/stusystem/mapper/student/===
+JdbcStudentProfileRepository.java[PB6S]: F:执行学生档案锁定读取、唯一性检查、增删改及账户关联SQL | R:code:src/main/java/edu/stusystem/mapper/student/StudentProfileRepository.java,code:src/main/java/edu/stusystem/service/StudentService.java,code:src/main/resources/db/migration/V1__identity_and_teaching.sql | A:实现学生档案Repository并映射关联关系 | S:删除前保护成绩和账户引用，双向绑定递增认证版本
+JdbcStudentQueryMapper.java[PB6T]: F:执行学生目录角色范围条件、分页计数和管理员列表查询 | R:code:src/main/java/edu/stusystem/mapper/student/StudentQueryMapper.java,code:src/main/java/edu/stusystem/service/StudentQueryService.java | A:把认证过滤器和分页参数映射为学生查询SQL | S:学生身份仅能读取本人，未知角色范围为空
+StudentProfileRepository.java[PB6T]: F:定义学生档案读取锁定、唯一检查、生命周期写入和账户绑定接口 | R:code:src/main/java/edu/stusystem/service/StudentService.java,code:src/main/java/edu/stusystem/mapper/student/JdbcStudentProfileRepository.java | A:隔离学生服务与数据库访问实现 | S:关联使用稳定ID，删除前检查成绩及账户绑定
+StudentQueryMapper.java[PB6T]: F:定义身份范围学生目录计数分页和管理员列表查询接口 | R:code:src/main/java/edu/stusystem/service/StudentQueryService.java,code:src/main/java/edu/stusystem/mapper/student/JdbcStudentQueryMapper.java | A:隔离学生查询用例与数据库查询实现 | S:计数与列表必须应用一致的角色、班级和关键词条件
+
+===/<repository>/src/main/java/edu/stusystem/mapper/teaching/===
+JdbcTeachingAdminMapper.java[PB6T]: F:以JDBC访问教学目录、角色选项、账户审计统计与授权关系 | R:code:src/main/java/edu/stusystem/mapper/teaching/TeachingAdminMapper.java,code:src/main/java/edu/stusystem/service/TeachingAdminService.java | A:实现教学管理查询及授权写入 | S:角色与授权决策由服务执行，导出读取限制最多10001行
+JdbcTeachingDataMapper.java[PB5T]: F:执行学院班级学期课程目录和教学授权关系创建SQL | R:code:src/main/java/edu/stusystem/mapper/teaching/TeachingDataMapper.java,code:src/main/java/edu/stusystem/service/DomainCreateService.java | A:实现目录创建的持久化映射 | S:授权关系使用稳定账户与课程班级ID，重复授权由唯一约束配合INSERT IGNORE
+TeachingAdminMapper.java[PB6T]: F:定义目录选项账户审计统计和授权写入数据访问契约 | R:code:src/main/java/edu/stusystem/service/TeachingAdminService.java,code:src/main/java/edu/stusystem/mapper/teaching/JdbcTeachingAdminMapper.java | A:隔离管理用例与关系表访问 | S:选项数据需按服务计算出的用户角色范围提供
+TeachingDataMapper.java[PB5T]: F:定义学院班级学期课程及教学授权关系的创建持久化接口 | R:code:src/main/java/edu/stusystem/service/DomainCreateService.java,code:src/main/java/edu/stusystem/mapper/teaching/JdbcTeachingDataMapper.java | A:隔离教学目录创建用例与SQL实现 | S:关系通过稳定ID建立，重复授权依赖唯一约束和INSERT IGNORE
+
+===/<repository>/src/test/java/edu/stusystem/common/===
+ApiErrorsTest.java[TN4T]: F:验证上传体超限映射为稳定413错误响应 | R:code:src/main/java/edu/stusystem/common/ApiErrors.java | A:检查HTTP状态和FILE_TOO_LARGE业务码 | S:-
+
+===/<repository>/src/test/java/edu/stusystem/filter/===
+BearerTokenFilterTest.java[TI5T]: F:验证认证数据库状态不可用时过滤器返回503并短路请求链 | R:code:src/main/java/edu/stusystem/filter/BearerTokenFilter.java,code:src/main/java/edu/stusystem/common/JwtService.java | A:检查固定拒绝响应并阻止请求进入应用 | S:令牌只用测试密钥签发，拒绝连接测试不触及业务数据
+
+===/<repository>/src/test/java/edu/stusystem/aop/===
+GradeGpaAspectTest.java[TQ4T]: F:验证GPA切面代理、分数阈值、精度校验和异常拒绝 | R:code:src/main/java/edu/stusystem/aop/GradeGpaAspect.java,code:src/main/java/edu/stusystem/service/GradeGpaCalculator.java | A:在轻量Spring上下文中检查代理与计算边界 | S:-
