@@ -1,11 +1,16 @@
 package edu.stusystem.service;
 
-import edu.stusystem.api.ApiException;
-import edu.stusystem.security.CurrentUser;
+import edu.stusystem.service.common.file.SpreadsheetUploadPolicy;
+import edu.stusystem.service.common.file.XlsxWorkbookReader;
+import edu.stusystem.service.teacher.GradeImportService;
+import edu.stusystem.service.teacher.GradeService;
+
+import edu.stusystem.common.ApiException;
+import edu.stusystem.common.CurrentUser;
+import edu.stusystem.mapper.grade.GradeRecordRepository;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.io.ByteArrayOutputStream;
@@ -16,7 +21,6 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -29,18 +33,18 @@ class GradeImportServiceTest {
 
     @Test
     void resolvesTextStudentNumberAndDelegatesFullBatchToGradeTransactionPath() throws Exception {
-        JdbcTemplate db = mock(JdbcTemplate.class);
-        DomainService domain = mock(DomainService.class);
-        when(db.queryForObject(contains("student_profile"), eq(Long.class), eq("000000000123456789"))).thenReturn(11L);
-        when(db.queryForObject(contains("course_catalog"), eq(Long.class), eq("Mathematics"))).thenReturn(22L);
-        when(db.queryForObject(contains("academic_term"), eq(Long.class), eq("2026-FALL"))).thenReturn(33L);
-        GradeImportService service = new GradeImportService(db, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domain);
+        GradeRecordRepository grades = mock(GradeRecordRepository.class);
+        GradeService gradeService = mock(GradeService.class);
+        when(grades.findStudentIdByNumber("000000000123456789")).thenReturn(java.util.Optional.of(11L));
+        when(grades.findCourseIdByName("Mathematics")).thenReturn(java.util.Optional.of(22L));
+        when(grades.findTermIdByCode("2026-FALL")).thenReturn(java.util.Optional.of(33L));
+        GradeImportService service = new GradeImportService(grades, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), gradeService);
         var file = gradeWorkbook("000000000123456789", "Mathematics", "3", "考试", "2026-FALL", "95.50");
 
         service.importGrades(TEACHER, file);
 
         var captor = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(domain).addGradesBatch(eq(TEACHER), captor.capture());
+        verify(gradeService).addGradesBatch(eq(TEACHER), captor.capture());
         Map<?, ?> row = (Map<?, ?>) captor.getValue().getFirst();
         assertEquals("11", row.get("studentId"));
         assertEquals("22", row.get("courseId"));
@@ -51,15 +55,15 @@ class GradeImportServiceTest {
 
     @Test
     void rejectsNumericStudentNumberInsteadOfCoercingIt() throws Exception {
-        JdbcTemplate db = mock(JdbcTemplate.class);
-        DomainService domain = mock(DomainService.class);
-        GradeImportService service = new GradeImportService(db, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domain);
+        GradeRecordRepository grades = mock(GradeRecordRepository.class);
+        GradeService gradeService = mock(GradeService.class);
+        GradeImportService service = new GradeImportService(grades, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), gradeService);
         var file = gradeWorkbook(123456789L, "Mathematics", "3", "考试", "2026-FALL", "95.5");
 
         ApiException error = assertThrows(ApiException.class, () -> service.importGrades(TEACHER, file));
 
         assertEquals("GRADE_IMPORT_INVALID_ROW", error.code());
-        verify(domain, never()).addGradesBatch(eq(TEACHER), anyList());
+        verify(gradeService, never()).addGradesBatch(eq(TEACHER), anyList());
     }
 
     private static MockMultipartFile gradeWorkbook(Object studentNo, String course, String credits,

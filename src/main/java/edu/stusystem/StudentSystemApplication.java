@@ -22,7 +22,7 @@ public class StudentSystemApplication {
         }
         var context = application.run(springArgs);
         if (init) {
-            var identity = context.getBean(edu.stusystem.service.IdentityService.class);
+            var identity = context.getBean(edu.stusystem.service.common.identity.IdentityService.class);
             identity.initializeAdmin(requiredEnv("ADMIN_NO"), requiredEnv("ADMIN_USERNAME"), requiredEnv("ADMIN_NAME"), requiredEnv("ADMIN_PASSWORD"));
             System.out.println("Initial administrator created.");
             context.close();
@@ -32,7 +32,7 @@ public class StudentSystemApplication {
                 if (!isLocalProfile(context.getEnvironment())) {
                     throw new IllegalStateException("Administrator recovery is restricted to the local profile");
                 }
-                var identity = context.getBean(edu.stusystem.service.IdentityService.class);
+                var identity = context.getBean(edu.stusystem.service.common.identity.IdentityService.class);
                 long accountId = identity.singleActiveAdministratorId();
                 String username = identity.recoverAdminPassword(accountId, requiredEnv("ADMIN_RECOVERY_PASSWORD"));
                 System.out.println("Administrator password reset for username: " + username);

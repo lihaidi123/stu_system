@@ -1,9 +1,15 @@
 package edu.stusystem.service;
 
-import edu.stusystem.security.CurrentUser;
+import edu.stusystem.service.admin.AccountImportService;
+import edu.stusystem.service.admin.DomainCreateService;
+import edu.stusystem.service.common.file.SpreadsheetUploadPolicy;
+import edu.stusystem.service.common.file.XlsxWorkbookReader;
+
+import edu.stusystem.common.CurrentUser;
+import edu.stusystem.mapper.identity.IdentityRepository;
+import edu.stusystem.mapper.student.StudentProfileRepository;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 
 import java.io.ByteArrayOutputStream;
@@ -26,11 +32,13 @@ class AccountImportServiceTest {
 
     @Test
     void createsValidRowsAndSkipsRepeatedIdentityWithoutReturningPassword() throws Exception {
-        JdbcTemplate db = mock(JdbcTemplate.class);
-        DomainService domain = mock(DomainService.class);
-        when(db.queryForObject(anyString(), eq(Integer.class), any(Object[].class))).thenReturn(0);
-        when(domain.create(eq(ADMIN), eq("accounts"), any(Map.class))).thenReturn(Map.of("created", true));
-        AccountImportService service = new AccountImportService(db, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domain);
+        IdentityRepository identities = mock(IdentityRepository.class);
+        StudentProfileRepository students = mock(StudentProfileRepository.class);
+        DomainCreateService domainCreate = mock(DomainCreateService.class);
+        when(identities.identityExists(anyString(), anyString())).thenReturn(false);
+        when(domainCreate.create(eq(ADMIN), eq("accounts"), any(Map.class))).thenReturn(Map.of("created", true));
+        AccountImportService service = new AccountImportService(identities, students,
+                new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domainCreate);
         var file = workbook(List.of(
                 List.of("000001", "teacher1", "Teacher", "", "", "TEACHER", "启用"),
                 List.of("000001", "teacher2", "Teacher Two", "", "", "TEACHER", "启用")
@@ -42,21 +50,23 @@ class AccountImportServiceTest {
         assertEquals(1, result.get("skipped"));
         assertEquals(0, result.get("failed"));
         assertFalse(result.toString().contains("TmpPass123!"));
-        verify(domain).create(eq(ADMIN), eq("accounts"), any(Map.class));
+        verify(domainCreate).create(eq(ADMIN), eq("accounts"), any(Map.class));
     }
 
     @Test
     void rejectsMissingOrInvalidRoleBeforeCreatingAnyAccount() throws Exception {
-        JdbcTemplate db = mock(JdbcTemplate.class);
-        DomainService domain = mock(DomainService.class);
-        AccountImportService service = new AccountImportService(db, new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domain);
+        IdentityRepository identities = mock(IdentityRepository.class);
+        StudentProfileRepository students = mock(StudentProfileRepository.class);
+        DomainCreateService domainCreate = mock(DomainCreateService.class);
+        AccountImportService service = new AccountImportService(identities, students,
+                new XlsxWorkbookReader(new SpreadsheetUploadPolicy()), domainCreate);
         var file = workbook(List.of(List.of("000001", "user1", "Name", "", "", "ROOT", "启用")));
 
         Map<String, Object> result = service.importAccounts(ADMIN, file, "TmpPass123!");
 
         assertEquals(0, result.get("created"));
         assertEquals(1, result.get("failed"));
-        verify(domain, never()).create(any(), anyString(), any(Map.class));
+        verify(domainCreate, never()).create(any(), anyString(), any(Map.class));
     }
 
     private static MockMultipartFile workbook(List<List<String>> data) throws Exception {

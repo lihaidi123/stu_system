@@ -1,6 +1,8 @@
 package edu.stusystem.service;
 
-import edu.stusystem.api.ApiException;
+import edu.stusystem.service.common.identity.AtomicRateLimitService;
+
+import edu.stusystem.common.ApiException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;

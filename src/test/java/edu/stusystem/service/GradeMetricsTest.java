@@ -1,4 +1,4 @@
-package edu.stusystem.service;
+package edu.stusystem.service.common.grade;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

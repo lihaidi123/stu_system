@@ -22,8 +22,14 @@ An isolated backend smoke was also run against `stu_stage4_test_20261122`: `/act
 ## Known Gaps
 
 - Stage 4 real-API desktop acceptance is closed. The older static-fixture screenshots above remain historical visual-only evidence.
-- No mobile-specific work or screenshots were performed, per scope clarification. QA-22's broader four-role review at 768x1024 and 390x844 remains a later product requirement.
+- No mobile-specific work is in scope. QA-22 still requires additional role-page and state review at 768x1024.
 - CAPTCHA lifecycle, complete four-role API/UI parity, and broader administration requirement coverage remain open outside Stage 4.
+
+## Unified Role Review (2026-11-28)
+
+ego-browser 2.2.1 signed in through the real local API using an isolated `stu_stage4_test_*` schema and temporary Redis. Synthetic ADMIN, TEACHER, COUNSELOR, and STUDENT accounts had scoped class/course data and one real grade row. The review captured each role overview at 1440x900, 1280x800, and 768x1024, plus each role's primary menu pages and profile at 1440x900. This produced 25 screenshots under `ego/unified-*.png`; measured results and navigation/focus checks are in `ego/unified-role-review-results.json`.
+
+At 1440x900 the reviewed role pages had no horizontal overflow or visible API error banners. Overview pages also fit at 1280x800 and 768x1024. Tab focus was visibly outlined in all four roles. The user's 2026-11-28 clarification excludes mobile viewport review from acceptance. Page-specific empty, failure, permission, and expired-session states remain open.
 
 ## Real API Acceptance (2026-11-23)
 

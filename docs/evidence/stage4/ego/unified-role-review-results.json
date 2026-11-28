@@ -1,0 +1,505 @@
+[
+  {
+    "role": "ADMIN",
+    "view": "overview",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-overview-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "overview",
+    "width": 1280,
+    "height": 800,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-overview-1280x800.png",
+    "viewport": [
+      1280,
+      800
+    ],
+    "document": [
+      1280,
+      800
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "overview",
+    "width": 768,
+    "height": 1024,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-overview-768x1024.png",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      1024
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "账户",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-账户-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "账户管理",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "学生档案",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-学生档案-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "学生档案",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "教学资料",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-教学资料-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "教学资料",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "成绩管理",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-成绩管理-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "成绩管理",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "view": "profile",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-admin-profile-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "个人中心",
+    "alerts": []
+  },
+  {
+    "role": "ADMIN",
+    "navigation": [
+      "概览",
+      "账户",
+      "学生档案",
+      "教学资料",
+      "成绩管理"
+    ],
+    "keyboardFocus": {
+      "element": "概览",
+      "focusVisible": true,
+      "outlineStyle": "solid"
+    }
+  },
+  {
+    "role": "TEACHER",
+    "view": "overview",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-overview-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "view": "overview",
+    "width": 1280,
+    "height": 800,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-overview-1280x800.png",
+    "viewport": [
+      1280,
+      800
+    ],
+    "document": [
+      1280,
+      800
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "view": "overview",
+    "width": 768,
+    "height": 1024,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-overview-768x1024.png",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      1024
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "view": "成绩录入",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-成绩录入-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "成绩管理",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "view": "学生成绩",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-学生成绩-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "学生档案",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "view": "profile",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-teacher-profile-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "个人中心",
+    "alerts": []
+  },
+  {
+    "role": "TEACHER",
+    "navigation": [
+      "概览",
+      "成绩录入",
+      "学生成绩"
+    ],
+    "keyboardFocus": {
+      "element": "概览",
+      "focusVisible": true,
+      "outlineStyle": "solid"
+    }
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "overview",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-overview-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "overview",
+    "width": 1280,
+    "height": 800,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-overview-1280x800.png",
+    "viewport": [
+      1280,
+      800
+    ],
+    "document": [
+      1280,
+      800
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "overview",
+    "width": 768,
+    "height": 1024,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-overview-768x1024.png",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      1024
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "班级学生",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-班级学生-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "班级学生",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "班级成绩",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-班级成绩-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "班级成绩",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "view": "profile",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-counselor-profile-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "个人中心",
+    "alerts": []
+  },
+  {
+    "role": "COUNSELOR",
+    "navigation": [
+      "概览",
+      "班级学生",
+      "班级成绩"
+    ],
+    "keyboardFocus": {
+      "element": "概览",
+      "focusVisible": true,
+      "outlineStyle": "solid"
+    }
+  },
+  {
+    "role": "STUDENT",
+    "view": "overview",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-student-overview-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "STUDENT",
+    "view": "overview",
+    "width": 1280,
+    "height": 800,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-student-overview-1280x800.png",
+    "viewport": [
+      1280,
+      800
+    ],
+    "document": [
+      1280,
+      800
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "STUDENT",
+    "view": "overview",
+    "width": 768,
+    "height": 1024,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-student-overview-768x1024.png",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      1024
+    ],
+    "horizontalOverflow": false,
+    "heading": "概览",
+    "alerts": []
+  },
+  {
+    "role": "STUDENT",
+    "view": "我的成绩",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-student-我的成绩-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "我的成绩",
+    "alerts": []
+  },
+  {
+    "role": "STUDENT",
+    "view": "profile",
+    "width": 1440,
+    "height": 900,
+    "screenshot": "D:/ProjectsX/stu_system/docs/evidence/stage4/ego/unified-student-profile-1440x900.png",
+    "viewport": [
+      1440,
+      900
+    ],
+    "document": [
+      1440,
+      900
+    ],
+    "horizontalOverflow": false,
+    "heading": "个人中心",
+    "alerts": []
+  },
+  {
+    "role": "STUDENT",
+    "navigation": [
+      "概览",
+      "我的成绩"
+    ],
+    "keyboardFocus": {
+      "element": "概览",
+      "focusVisible": true,
+      "outlineStyle": "solid"
+    }
+  }
+]

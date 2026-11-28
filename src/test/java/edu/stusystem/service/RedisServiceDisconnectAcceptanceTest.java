@@ -1,6 +1,8 @@
 package edu.stusystem.service;
 
-import edu.stusystem.api.ApiException;
+import edu.stusystem.service.common.identity.AtomicRateLimitService;
+
+import edu.stusystem.common.ApiException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.data.redis.RedisConnectionFailureException;

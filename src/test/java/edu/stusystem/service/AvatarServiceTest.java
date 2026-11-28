@@ -1,7 +1,13 @@
 package edu.stusystem.service;
 
-import edu.stusystem.api.ApiException;
-import edu.stusystem.security.CurrentUser;
+import edu.stusystem.service.common.avatar.AvatarImageValidator;
+import edu.stusystem.service.common.avatar.AvatarMetadataService;
+import edu.stusystem.service.common.avatar.AvatarService;
+import edu.stusystem.service.common.avatar.AvatarStorage;
+import edu.stusystem.service.common.avatar.AvatarStorageRegistry;
+
+import edu.stusystem.common.ApiException;
+import edu.stusystem.common.CurrentUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 

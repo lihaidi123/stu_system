@@ -1,5 +1,8 @@
 package edu.stusystem.service;
 
+import edu.stusystem.service.common.avatar.AvatarStorageProperties;
+import edu.stusystem.service.common.avatar.LocalAvatarStorage;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

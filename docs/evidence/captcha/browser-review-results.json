@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-28",
+  "browser": "ego-browser 2.2.1",
+  "apiBase": "http://127.0.0.1:8189",
+  "frontendBase": "http://127.0.0.1:5175",
+  "screenshots": [
+    "login-redacted-1440x900.png",
+    "invalid-captcha-redacted-1440x900.png"
+  ],
+  "captchaImageNaturalWidth": 180,
+  "desktop": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "documentWidth": 1440,
+    "horizontalOverflow": false
+  },
+  "invalidChallengeFlow": {
+    "safeError": "验证码错误或已失效",
+    "challengeRefreshed": true,
+    "passwordCleared": true,
+    "captchaAnswerCleared": true
+  },
+  "keyboardFocus": [
+    "用户名或学号 / 工号",
+    "密码",
+    "验证码",
+    "刷新验证码",
+    "进入系统"
+  ],
+  "allRecordedFocusableControlsVisible": true,
+  "redaction": "The challenge image is hidden only during screenshot capture; the natural image width was measured before redaction. No challenge answer or challenge ID is recorded.",
+  "limits": [
+    "The browser used an unknown synthetic identifier and intentionally wrong answer.",
+    "A correct CAPTCHA followed by successful account/password authentication was not exercised in this browser run.",
+    "Visual evidence does not replace service tests for Redis concurrency, TTL, or issuance limits."
+  ]
+}

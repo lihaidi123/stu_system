@@ -1,13 +1,16 @@
 package edu.stusystem.service;
 
+import edu.stusystem.service.common.DomainService;
+import edu.stusystem.service.common.grade.GradeGpaCalculator;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.stusystem.api.ApiException;
-import edu.stusystem.security.CurrentUser;
-import edu.stusystem.security.JwtService;
-import edu.stusystem.service.IdentityService;
+import edu.stusystem.common.ApiException;
+import edu.stusystem.common.CurrentUser;
+import edu.stusystem.common.JwtService;
+import edu.stusystem.service.common.identity.IdentityService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import java.util.Map;
