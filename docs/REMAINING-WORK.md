@@ -28,9 +28,10 @@ Stage 4 acceptance is complete for the clarified desktop-only scope. It covers a
 
 The user's request to complete all remaining work authorizes the broader product scope. Stage 4 closure does not complete these requirements:
 
-- [ ] Implement and verify the one-time CAPTCHA lifecycle and its interaction with login throttling, expiry, reuse rejection, and Redis failure behavior.
+- [x] Implement the one-time CAPTCHA lifecycle with expiry, reuse rejection, atomic consumption, bounded issuance, Redis failure closure, and the login-page challenge refresh flow.
+- [ ] Complete isolated successful-login and password-failure lockout integration for valid/invalid CAPTCHA ordering; current focused coverage verifies service consumption, wrong-answer controller short-circuit, real wrong-answer HTTP behavior, and UI refresh, but does not prove successful authentication against a synthetic account.
 - [ ] Complete ADMIN, TEACHER, COUNSELOR, and STUDENT workflows against the documented route and data-scope matrix, including role-specific options, records, summaries, filters, and errors.
-- [ ] Complete QA-22 keyboard and visual review at 1440x900, 1280x800, 768x1024, and 390x844; retain per-role evidence and fix findings.
+- [ ] Complete QA-22 keyboard and visual review at 1440x900, 1280x800, and 768x1024; retain per-role evidence and fix in-scope findings. Mobile viewports are excluded by the 2026-11-28 clarification.
 - [ ] Review remaining `AUTH`, `ADM`, `PRO`, `SYS`, `AOP`, `QA`, and data-scope requirements individually; update `REQUIREMENTS.md` only with concrete executed evidence.
 - [ ] Add a staged roadmap and a reviewed design for these independent authentication, administration, and UI workstreams before implementation.
 
@@ -42,9 +43,10 @@ The user's request to complete all remaining work authorizes the broader product
 
 ## Next Sequence
 
-1. Design the remaining work as separately testable CAPTCHA/security, role workflow, and QA-22 acceptance stages.
-2. Implement and verify requirements in source order, preserving the server-side role/data-scope and credential safety invariants.
-3. Keep production deployment out of scope.
+1. Close the remaining AUTH-02 successful-login/password-lockout integration check using a synthetic account and isolated services.
+2. Continue the four-role workflow and per-requirement audit, preserving server-side role/data-scope and credential safety invariants.
+3. Complete in-scope QA-22 keyboard and viewport review, then continue requirement closure.
+4. Keep production deployment out of scope.
 
 ## Blockers and Boundaries
 

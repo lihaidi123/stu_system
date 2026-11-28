@@ -38,7 +38,7 @@ The user clarified on 2026-11-22 that this development does not include a mobile
 
 ## Frontend Optimization
 
-This section records the requested frontend optimization scope. It follows [开发文档第 10.2 节](开发文档.md#102-apple-式简洁高效的具体要求); Stage 4 implementation remains desktop-first. The four-viewport and workflow review in section 10.4 still applies to the broader acceptance run.
+This section records the requested frontend optimization scope. It follows [开发文档第 10.2 节](开发文档.md#102-apple-式简洁高效的具体要求); Stage 4 implementation remains desktop/tablet-first. The three in-scope viewports and workflow review in section 10.4 apply to the broader acceptance run; mobile viewports are excluded by the 2026-11-28 clarification.
 
 User additions:
 
@@ -76,7 +76,7 @@ The authenticated workbench split and real-API desktop review are complete for S
 - Final isolated MySQL schema: `stu_stage4_test_20261123codex`; Flyway validated/applied V1-V5. Final `mvn -q test`: 92 total, 0 failures/errors, 22 skipped; all 24 Stage 4 MySQL cases passed. The isolated Redis outage test passed separately.
 - The Stage 4 browser pass used a real isolated API, temporary Redis, and Vite proxy override. It exercised account/grade templates, imports and exports; profile, username/contact, avatar upload/remove and password re-login; success/failure audit coverage was verified by integration tests.
 - Real API screenshots at 1440x900 and 1280x800 are in `docs/evidence/stage4/ego/final-real-api-*.png`; stable post-import and post-copy screenshots are `final-real-api-*-imported-*` and `final-copy-real-api-*`.
-- Stage 4 is accepted within desktop-only scope. CAPTCHA, four-role workflow parity, and QA-22's broader four-viewport review remain outside this acceptance closure.
+- Stage 4 is accepted within desktop-only scope. CAPTCHA, four-role workflow parity, and remaining QA-22 page/state review at the three in-scope viewports remain outside this acceptance closure.
 
 ## Session Resume Checklist
 
@@ -144,4 +144,4 @@ The local Vite development server for this session is at `http://127.0.0.1:5173/
 
 ## Current Status (2026-11-23)
 
-Stage 4 acceptance is complete for the clarified desktop-only scope. Use the Final Acceptance section above as the current result; later-dated blocks below it are historical continuations whose statuses are superseded. The remaining product scope is tracked in `docs/REMAINING-WORK.md`: CAPTCHA, complete four-role requirement parity, and broader QA-22 four-viewport/keyboard acceptance remain open. The user requested overall full completion; continue with the approved scope once its design gate is satisfied. Production deployment remains excluded.
+Stage 4 acceptance is complete for the clarified desktop-only scope. Use the Final Acceptance section above as the current result; later-dated blocks below it are historical continuations whose statuses are superseded. The remaining product scope is tracked in `docs/REMAINING-WORK.md`: CAPTCHA, complete four-role requirement parity, and broader QA-22 three-viewport/keyboard acceptance remain open. The user requested overall full completion; continue with the approved scope once its design gate is satisfied. Production deployment remains excluded.

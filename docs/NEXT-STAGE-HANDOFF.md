@@ -21,20 +21,20 @@ This document is a continuation handoff and stage proposal. It does not change t
 
 | Priority | Requirements | Current gap |
 |---|---|---|
-| 1 | AUTH-02, QA-02 | Login has no one-time CAPTCHA endpoint or challenge-consumption flow. The specification calls for a server-issued challenge with a default 120-second lifetime, one-time consumption, expiry/reuse rejection, and bounded issuance. |
+| 1 | AUTH-02, QA-02 | AUTH-02 challenge issuance, 120-second lifetime, atomic one-time consumption, bounded issuance, Redis failure closure, and login UI refresh are implemented with focused tests. Remaining: isolated successful-login and password-lockout integration for valid CAPTCHA, recorded in `docs/TASKS.md`. |
 | 2 | AUTH-01..06, QA-01..06, QA-12, QA-24 | Complete authenticated workflows and data-scope parity for ADMIN, TEACHER, COUNSELOR, and STUDENT. Existing UI menus cover some role routes, but counselor grade/detail workflows and broader role-specific states require a route-by-route audit. Server authorization remains authoritative. |
 | 3 | ADM-01..15, PRO-01..07, SYS-01..02, AOP-01..04, QA-15..21, QA-23..24 | The matrix still groups unfinished administration, identity, error-state, audit, and data-scope requirements. Resolve each ID against current source and executable evidence before changing its status. |
-| 4 | QA-22 | Real Stage 4 desktop review is complete at 1440x900 and 1280x800. The broader four-role review at 1440x900, 1280x800, 768x1024, and 390x844, including keyboard operation and failure/expired states, remains open. |
+| 4 | QA-22 | The four-role review covers 1440x900, 1280x800, and 768x1024. Keyboard focus was checked for each role; workflow-specific failure, expired-session, and additional tablet states still need review. Mobile viewport checks are excluded from scope by the 2026-11-28 clarification. |
 
 ## Proposed Work Stages
 
 ### Stage 5A: One-Time CAPTCHA and Login Lifecycle
 
-Implement AUTH-02 and close the CAPTCHA portion of QA-02 before expanding login UI behavior.
+AUTH-02 challenge lifecycle and login-page integration are implemented. Focused Redis, controller-ordering, live HTTP, and browser checks passed; see `docs/TASKS.md`. Stage 5A remains open only for isolated successful-login and password-lockout integration with a synthetic account.
 
 Inspect and update, as needed:
 
-- Backend: `src/main/java/edu/stusystem/controller/AuthController.java`, `src/main/java/edu/stusystem/service/IdentityService.java`, `src/main/java/edu/stusystem/service/AtomicRateLimitService.java`, `src/main/java/edu/stusystem/config/SecurityConfig.java`.
+- Backend: `src/main/java/edu/stusystem/controller/AuthController.java`, `src/main/java/edu/stusystem/service/common/identity/IdentityService.java`, `src/main/java/edu/stusystem/service/common/identity/AtomicRateLimitService.java`, `src/main/java/edu/stusystem/service/common/identity/CaptchaService.java`, `src/main/java/edu/stusystem/config/SecurityConfig.java`.
 - Frontend: `frontend/src/App.vue` and the authenticated entry flow in `frontend/src/RoleWorkspace.vue` only where the login contract requires it.
 - Contracts and tests: `docs/API.md`, `docs/DATA_MODEL.md` if persistence changes, `docs/REQUIREMENTS.md`, `docs/TESTING.md`, focused unit/Redis/MySQL tests.
 
@@ -66,11 +66,11 @@ Build from the route-by-role matrix in sections 8 and 10 of `docs/开发文档.m
 
 ### Stage 5C: QA-22 and Final Requirement Closure
 
-- Review actual local pages for the four roles at 1440x900, 1280x800, 768x1024, and 390x844 using ego-browser.
-- Exercise keyboard Tab/Enter/Escape, modal focus, table overflow, long names, empty/loading/failure/permission/expired states, and visible focus. Keep page-wide horizontal overflow out of narrow viewports.
+- Review actual local pages for the four roles at 1440x900, 1280x800, and 768x1024 using ego-browser.
+- Exercise keyboard Tab/Enter/Escape, modal focus, table overflow, long names, empty/loading/failure/permission/expired states, and visible focus at the in-scope viewports.
 - Search LeiBox for only the components relevant to a demonstrated workflow need and update `docs/COMPONENT_SOURCES.md` with source/license/dependency findings; do not add a component for catalog coverage alone.
 - Update `docs/REQUIREMENTS.md` ID by ID from executed test and browser evidence; do not mark grouped rows complete because one role or viewport passed.
-- Run the final Maven suite, frontend build, OpenAPI smoke, isolated database integration, and the applicable browser pass. Keep Stage 4's desktop-only clarification distinct from QA-22's broader four-viewport acceptance.
+- Run the final Maven suite, frontend build, OpenAPI smoke, isolated database integration, and the applicable browser pass. Mobile viewport review is excluded from current acceptance.
 
 ## Execution Boundaries
 
@@ -83,6 +83,6 @@ Build from the route-by-role matrix in sections 8 and 10 of `docs/开发文档.m
 ## Start Here
 
 1. Re-read `AGENTS.md`, `docs/TASKS.md`, this handoff, and the relevant specification sections.
-2. Build a per-ID source/test gap table for Stage 5A and present the CAPTCHA/API behavior design for review before implementing this cross-cutting authentication change.
-3. After the design is approved, implement Stage 5A as an isolated vertical slice, run its focused tests against a disposable Redis/MySQL setup, then run the applicable broader suite.
+2. Complete the remaining Stage 5A successful-login and password-lockout integration check described in `docs/TASKS.md` using a dedicated disposable schema and Redis endpoint.
+3. Continue Stage 5B with a route-by-route role/data-scope audit and focused isolated API acceptance.
 4. Update the task log and requirement matrix with executed evidence. Maintain AOCI once after the final stable changes.

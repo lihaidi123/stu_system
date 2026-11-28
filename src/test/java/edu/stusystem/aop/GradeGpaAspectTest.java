@@ -2,7 +2,7 @@ package edu.stusystem.aop;
 
 import edu.stusystem.aop.GradeGpaAspect;
 import edu.stusystem.common.ApiException;
-import edu.stusystem.service.GradeGpaCalculator;
+import edu.stusystem.service.common.grade.GradeGpaCalculator;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;

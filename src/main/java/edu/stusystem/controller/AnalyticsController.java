@@ -1,7 +1,8 @@
 package edu.stusystem.controller;
 
 import edu.stusystem.common.CurrentUser;
-import edu.stusystem.service.DomainService;
+import edu.stusystem.service.counselor.CounselorService;
+import edu.stusystem.service.common.grade.GradeQueryService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,10 +14,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/analytics")
 public class AnalyticsController {
-    private final DomainService domain;
+    private final GradeQueryService grades;
+    private final CounselorService counselors;
 
-    public AnalyticsController(DomainService domain) {
-        this.domain = domain;
+    public AnalyticsController(GradeQueryService grades, CounselorService counselors) {
+        this.grades = grades;
+        this.counselors = counselors;
     }
 
     @GetMapping("/overview")
@@ -24,6 +27,9 @@ public class AnalyticsController {
                     @RequestParam(required = false) Long termId,
                     @RequestParam(required = false) Long classId,
                     @RequestParam(required = false) Long courseId) {
-        return Map.of("success", true, "data", domain.analyticsOverview(user, termId, classId, courseId));
+        var result = "COUNSELOR".equals(user.role())
+                ? counselors.analyticsOverview(user, termId, classId, courseId)
+                : grades.analyticsOverview(user, termId, classId, courseId);
+        return Map.of("success", true, "data", result);
     }
 }

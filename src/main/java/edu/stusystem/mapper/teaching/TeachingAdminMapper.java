@@ -12,6 +12,13 @@ public interface TeachingAdminMapper {
     List<Map<String, Object>> auditEvents(int limit);
     List<Map<String, Object>> classStatistics(Long departmentId, Integer entryYear);
     String accountRole(long accountId);
+    String lockAccountRole(long accountId);
+    List<String> teacherCourseScopeIds(long accountId);
+    List<String> staffClassScopeIds(long accountId);
+    boolean allCoursesExist(List<Long> courseIds);
+    boolean allClassesExist(List<Long> classIds);
+    void replaceTeacherCourses(long accountId, List<Long> courseIds);
+    void replaceStaffClasses(long accountId, List<Long> classIds);
     void assignTeacherCourse(long accountId, long courseId);
     void assignStaffClass(long accountId, long classId);
 }

@@ -86,6 +86,51 @@ public class JdbcTeachingAdminMapper implements TeachingAdminMapper {
     }
 
     @Override
+    public String lockAccountRole(long accountId) {
+        return jdbc.query("SELECT role FROM iam_account WHERE id=? FOR UPDATE",
+                rs -> rs.next() ? rs.getString(1) : null, accountId);
+    }
+
+    @Override
+    public List<String> teacherCourseScopeIds(long accountId) {
+        return jdbc.queryForList("SELECT CAST(course_id AS CHAR) FROM teacher_course_scope WHERE teacher_account_id=? ORDER BY course_id", String.class, accountId);
+    }
+
+    @Override
+    public List<String> staffClassScopeIds(long accountId) {
+        return jdbc.queryForList("SELECT CAST(class_id AS CHAR) FROM staff_class_scope WHERE staff_account_id=? ORDER BY class_id", String.class, accountId);
+    }
+
+    @Override
+    public boolean allCoursesExist(List<Long> courseIds) {
+        return countExistingIds("course_catalog", courseIds) == courseIds.size();
+    }
+
+    @Override
+    public boolean allClassesExist(List<Long> classIds) {
+        return countExistingIds("academic_class", classIds) == classIds.size();
+    }
+
+    @Override
+    public void replaceTeacherCourses(long accountId, List<Long> courseIds) {
+        jdbc.update("DELETE FROM teacher_course_scope WHERE teacher_account_id=?", accountId);
+        for (long courseId : courseIds) assignTeacherCourse(accountId, courseId);
+    }
+
+    @Override
+    public void replaceStaffClasses(long accountId, List<Long> classIds) {
+        jdbc.update("DELETE FROM staff_class_scope WHERE staff_account_id=?", accountId);
+        for (long classId : classIds) assignStaffClass(accountId, classId);
+    }
+
+    private int countExistingIds(String table, List<Long> ids) {
+        if (ids.isEmpty()) return 0;
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        return jdbc.queryForObject("SELECT COUNT(*) FROM " + table + " WHERE id IN (" + placeholders + ")",
+                Integer.class, ids.toArray());
+    }
+
+    @Override
     public void assignTeacherCourse(long accountId, long courseId) {
         jdbc.update("INSERT IGNORE INTO teacher_course_scope(teacher_account_id,course_id) VALUES(?,?)", accountId, courseId);
     }

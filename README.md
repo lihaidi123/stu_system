@@ -1,13 +1,15 @@
 # 学生成绩管理系统
 
-本仓库依据 [完整开发规格](docs/开发文档.md) 独立实现。当前阶段、实际验证和未完成工作见 [docs/TASKS.md](docs/TASKS.md)。当前为可运行的身份与教学数据首阶段，不代表完整系统验收完成。
+本仓库依据 [完整开发规格](docs/开发文档.md) 独立实现，已有身份、教学、成绩、文件和个人中心等阶段性功能。整体需求仍未全部实现或验收；实际验证与未完成工作见 [docs/TASKS.md](docs/TASKS.md)。
+
+新会话接手入口见 [开发交接文档](docs/DEVELOPMENT-HANDOFF.md)。
 
 ## 本地环境
 
 - Java 23、Maven 3.9+
 - Node.js 与 npm
 - MySQL 9.x，数据库名 `stu_system`
-- Redis 服务可用；当前首阶段尚未接入 Redis 行为
+- Redis 服务可用；身份登录和敏感密码验证限流依赖 Redis，Redis 故障时相关操作失败关闭
 
 后端默认使用 `local` profile，从未跟踪的根目录 `application-local.yml` 读取数据库和 JWT 配置。不存在时可从 `application-local.example.yml` 建立本机文件，并填入本地数据库连接；不要提交本地密码或密钥。COS 凭据尚未配置。
 

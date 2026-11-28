@@ -2,8 +2,8 @@ package edu.stusystem.controller;
 
 import edu.stusystem.common.ApiException;
 import edu.stusystem.common.CurrentUser;
-import edu.stusystem.service.AvatarService;
-import edu.stusystem.service.IdentityService;
+import edu.stusystem.service.common.avatar.AvatarService;
+import edu.stusystem.service.common.identity.IdentityService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

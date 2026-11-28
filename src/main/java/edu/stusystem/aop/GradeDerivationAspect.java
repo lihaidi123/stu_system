@@ -6,7 +6,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import edu.stusystem.common.event.GradeChanged;
 import edu.stusystem.common.event.StudentCensusChanged;
-import edu.stusystem.service.DerivedDataService;
+import edu.stusystem.service.common.grade.DerivedDataService;
 
 @Aspect
 @Component

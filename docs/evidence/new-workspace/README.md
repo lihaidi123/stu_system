@@ -1,5 +1,11 @@
 # Independent Workspace Preview Evidence
 
+## Current Login Viewport Check (2026-11-28)
+
+ego-browser 2.2.1 opened the current integrated login page at `http://127.0.0.1:5175/` and captured 1440x900, 1280x800, and 768x1024. Each viewport showed the identifier input, password input, and submit button; `document.documentElement.scrollWidth` matched the viewport width at every size. Captures: `current-login-1440x900.png`, `current-login-1280x800.png`, and `current-login-768x1024.png`. The username/password inputs had visible labels but no `name` attributes in the DOM snapshot. No credentials were entered; authenticated role pages, keyboard workflows, and API behavior were not covered. This is a login-layout check, not full QA-22 acceptance.
+
+Round scripts: `round-01-current-login-multiview.mjs` and `round-02-close-browser-task.mjs`.
+
 The workspace is now the default authenticated frontend entry. On 2026-11-25, ego-browser 2.2.1 opened `http://127.0.0.1:5173/` at 1440x900 and confirmed the default login view renders its identifier, password, and submit controls. Screenshot: `replacement-login-1440x900.png`. No credentials were entered, so this capture does not verify authenticated API data or workflows.
 
 Captured with ego-browser 2.2.1 on 2026-11-24 from `http://127.0.0.1:5174/new-workspace-preview.html`.

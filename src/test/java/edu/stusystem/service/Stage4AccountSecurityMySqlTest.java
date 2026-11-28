@@ -1,5 +1,13 @@
 package edu.stusystem.service;
 
+import edu.stusystem.service.admin.AccountImportService;
+import edu.stusystem.service.common.avatar.AvatarMetadataService;
+import edu.stusystem.service.common.avatar.AvatarService;
+import edu.stusystem.service.common.avatar.AvatarStorageProperties;
+import edu.stusystem.service.common.identity.AtomicRateLimitService;
+import edu.stusystem.service.common.identity.IdentityService;
+import edu.stusystem.service.teacher.GradeImportService;
+
 import edu.stusystem.common.ApiException;
 import edu.stusystem.common.CurrentUser;
 import edu.stusystem.common.JwtService;
@@ -146,6 +154,76 @@ class Stage4AccountSecurityMySqlTest {
         assertEquals(1L, db.queryForObject("SELECT auth_version FROM iam_account WHERE id=?", Long.class, teacherId));
         mvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    @Test
+    void adminCanReadReplaceAndClearTeacherAndCounselorScopes() throws Exception {
+        long counselorId = insertAccount("stage4-counselor", "counselor", "COUNSELOR", "CounselorPass!234");
+        String adminToken = tokenFor(adminId);
+
+        mvc.perform(get("/api/v1/admin/accounts/{id}/course-scope", teacherId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.courseIds.length()").value(1))
+                .andExpect(jsonPath("$.data.courseIds[0]").value(Long.toString(courseId)));
+
+        mvc.perform(put("/api/v1/admin/accounts/{id}/course-scope", teacherId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseIds\":[" + courseId + "," + courseId + "]}"))
+                .andExpect(status().isOk());
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM teacher_course_scope WHERE teacher_account_id=?", Integer.class, teacherId));
+
+        mvc.perform(put("/api/v1/admin/accounts/{id}/course-scope", teacherId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseIds\":[]}"))
+                .andExpect(status().isOk());
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM teacher_course_scope WHERE teacher_account_id=?", Integer.class, teacherId));
+
+        mvc.perform(put("/api/v1/admin/accounts/{id}/class-scope", counselorId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"classIds\":[" + classId + "," + classId + "]}"))
+                .andExpect(status().isOk());
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM staff_class_scope WHERE staff_account_id=?", Integer.class, counselorId));
+        mvc.perform(get("/api/v1/admin/accounts/{id}/class-scope", counselorId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.classIds.length()").value(1))
+                .andExpect(jsonPath("$.data.classIds[0]").value(Long.toString(classId)));
+        mvc.perform(put("/api/v1/admin/accounts/{id}/class-scope", counselorId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"classIds\":[]}"))
+                .andExpect(status().isOk());
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM staff_class_scope WHERE staff_account_id=?", Integer.class, counselorId));
+    }
+
+    @Test
+    void scopeReplacementRejectsInvalidTargetsRolesAndNonAdminWithoutChangingExistingGrants() throws Exception {
+        long counselorId = insertAccount("stage4-counselor-scope", "counselor-scope", "COUNSELOR", "CounselorPass!234");
+        String adminToken = tokenFor(adminId);
+
+        mvc.perform(put("/api/v1/admin/accounts/{id}/course-scope", teacherId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseIds\":[" + Long.MAX_VALUE + "]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("SCOPE_TARGET_NOT_FOUND"));
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM teacher_course_scope WHERE teacher_account_id=? AND course_id=?", Integer.class, teacherId, courseId));
+
+        mvc.perform(put("/api/v1/admin/accounts/{id}/course-scope", counselorId)
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseIds\":[" + courseId + "]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_SCOPE"));
+
+        mvc.perform(get("/api/v1/admin/accounts/{id}/class-scope", teacherId)
+                        .header("Authorization", "Bearer " + tokenFor(teacherId)))
+                .andExpect(status().isForbidden());
+        assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM teacher_course_scope WHERE teacher_account_id=? AND course_id=?", Integer.class, teacherId, courseId));
     }
 
     @Test

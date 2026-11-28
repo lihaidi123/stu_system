@@ -2,7 +2,7 @@ package edu.stusystem.aop;
 
 import edu.stusystem.common.ApiException;
 import edu.stusystem.common.CurrentUser;
-import edu.stusystem.service.AuditService;
+import edu.stusystem.service.common.audit.AuditService;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;

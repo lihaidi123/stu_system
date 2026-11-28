@@ -57,7 +57,7 @@ Implement owner-bound avatar metadata and a storage adapter for COS plus the loc
 
 Add the account import/export, grade import/export, and personal-center workflows to the existing role UI without exposing privileged actions to non-admins. Present row-level import results, file validation errors, progress, empty states, retryable storage failures, password-change re-login state, and avatar replacement/removal outcomes. Server authorization remains authoritative.
 
-Record selected LeiBox components and sources in `docs/COMPONENT_SOURCES.md`. Review real workflows with ego-browser at 1440x900, 1280x800, 768x1024, and 390x844, and retain screenshots plus issue/fix/recheck notes. These checks are required for the frontend acceptance stage; they have not been performed for Stage 4.
+Record selected LeiBox components and sources in `docs/COMPONENT_SOURCES.md`. Review real workflows with ego-browser at 1440x900, 1280x800, and 768x1024, and retain screenshots plus issue/fix/recheck notes. The 2026-11-28 user clarification excludes mobile viewports.
 
 ## Acceptance Matrix
 
@@ -92,7 +92,7 @@ Stage 5's complete four-role frontend implementation and broad visual acceptance
 
 ## Stage 4 Scope Clarification (2026-11-22)
 
-The user clarified that this development does not include a mobile client. Stage 4 UI work and requested ego-browser evidence are desktop only at 1440x900 and 1280x800. This narrows new Stage 4 visual acceptance; it does not claim the existing responsive CSS is removed or that the broader four-role Stage 5 design requirement is complete. The 768x1024 and 390x844 Stage 4 captures are not applicable to this scoped work.
+The user clarified on 2026-11-22 that this development does not include a mobile client. On 2026-11-28, the user further clarified that mobile viewport checks are not required. Current browser acceptance uses 1440x900, 1280x800, and 768x1024; this does not claim mobile support or remove responsive CSS.
 
 ## Implementation Status (2026-11-22)
 

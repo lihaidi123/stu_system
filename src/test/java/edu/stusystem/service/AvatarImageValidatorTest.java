@@ -1,5 +1,7 @@
 package edu.stusystem.service;
 
+import edu.stusystem.service.common.avatar.AvatarImageValidator;
+
 import edu.stusystem.common.ApiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;

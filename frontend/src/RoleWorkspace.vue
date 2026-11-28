@@ -3,11 +3,11 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import axios from 'axios'
 import {
   ElButton, ElDialog, ElDropdown, ElDropdownItem, ElDropdownMenu, ElIcon,
-  ElInput, ElInputNumber, ElMessage, ElOption, ElPagination, ElProgress, ElTooltip,
-  ElSelect, ElTable, ElTableColumn, ElUpload,
+  ElInput, ElInputNumber, ElMessage, ElMessageBox, ElOption, ElPagination, ElProgress, ElTooltip,
+  ElCheckbox, ElCheckboxGroup, ElSelect, ElTable, ElTableColumn, ElUpload,
 } from 'element-plus'
 import {
-  ArrowDown, CircleCheckFilled, CircleCloseFilled, DataAnalysis, Download,
+  ArrowDown, CircleCheckFilled, CircleCloseFilled, DataAnalysis, Delete, Download, Edit,
   Files, HomeFilled, MoreFilled, Plus, Reading, School, Upload, User, UserFilled, WarningFilled,
 } from '@element-plus/icons-vue'
 
@@ -24,6 +24,7 @@ const active = ref('overview')
 const loading = ref(false)
 const rows = ref([])
 const analytics = ref(null)
+const mySummaries = ref([])
 const profile = reactive({ username: user.value?.username || '', realName: user.value?.realName || '', email: user.value?.email || '', phone: user.value?.phone || '', role: user.value?.role || '', avatarUrl: null, createdAt: '' })
 const avatarUrl = ref('')
 const options = reactive({ departments: [], classes: [], courses: [], terms: [], students: [], accounts: [] })
@@ -42,11 +43,18 @@ const forms = reactive({
 const fileState = reactive({ uploading: false, progress: 0, report: null })
 const notices = ref([])
 const foundationDialog = reactive({ visible: false, kind: '' })
+const studentDetail = reactive({ visible: false, loading: false, student: null, records: [], summaries: [] })
+const batchDialog = ref(false)
+const batchRows = ref([])
+const editingGrade = ref(null)
+const scopeDialog = reactive({ visible: false, loading: false, loaded: false, account: null, courseIds: [], classIds: [], savingType: '' })
 const password = reactive({ current: '', next: '', verified: false })
 const contacts = reactive({ email: '', phone: '' })
 const availability = reactive({ username: null, email: null, phone: null })
 let requestId = 0
 let studentSearchId = 0
+let studentDetailRequestId = 0
+let scopeDialogRequestId = 0
 let noticeSequence = 0
 const noticeTimers = new Map()
 
@@ -162,6 +170,11 @@ async function loadView() {
     if (id !== requestId) return
     rows.value = data.data.items
     paging.total = data.data.total
+    if (isStudent.value) {
+      const summaryResponse = await api.get('/me/grade-summary', { params: { termId: filters.termId || undefined } })
+      if (id !== requestId) return
+      mySummaries.value = summaryResponse.data.data.summaries
+    }
   } catch (err) {
     if (id !== requestId) return
     if (err.response?.status === 401) logOut()
@@ -189,6 +202,76 @@ async function searchStudents(keyword = '') {
   }
 }
 
+async function openStudentDetail(student) {
+  const request = ++studentDetailRequestId
+  studentDetail.student = student
+  studentDetail.records = []
+  studentDetail.summaries = []
+  studentDetail.visible = true
+  studentDetail.loading = true
+  try {
+    const { data } = await api.get(`/students/${student.id}/grade-summary`)
+    if (request !== studentDetailRequestId) return
+    studentDetail.records = data.data.records
+    studentDetail.summaries = data.data.summaries
+  } catch (err) {
+    if (request === studentDetailRequestId) notify(err.response?.data?.message || '学生成绩详情暂时无法读取')
+  } finally {
+    if (request === studentDetailRequestId) studentDetail.loading = false
+  }
+}
+
+async function openScopeDialog(account) {
+  const request = ++scopeDialogRequestId
+  Object.assign(scopeDialog, { visible: true, loading: true, loaded: false, account, courseIds: [], classIds: [], savingType: '' })
+  try {
+    const classRequest = api.get(`/admin/accounts/${account.id}/class-scope`)
+    const requests = account.role === 'TEACHER'
+      ? [api.get(`/admin/accounts/${account.id}/course-scope`), classRequest]
+      : [classRequest]
+    const responses = await Promise.all(requests)
+    if (request !== scopeDialogRequestId) return
+    if (account.role === 'TEACHER') {
+      scopeDialog.courseIds = responses[0].data.data.courseIds.map(String)
+      scopeDialog.classIds = responses[1].data.data.classIds.map(String)
+    } else {
+      scopeDialog.classIds = responses[0].data.data.classIds.map(String)
+    }
+    scopeDialog.loaded = true
+  } catch (err) {
+    if (request === scopeDialogRequestId) notify(err.response?.data?.message || '授权范围暂时无法读取')
+  } finally {
+    if (request === scopeDialogRequestId) scopeDialog.loading = false
+  }
+}
+
+async function saveAccountScope(scopeType) {
+  if (!scopeDialog.loaded || scopeDialog.savingType) return
+  scopeDialog.savingType = scopeType
+  const courseScope = scopeType === 'course'
+  const field = courseScope ? 'courseIds' : 'classIds'
+  try {
+    const { data } = await api.put(`/admin/accounts/${scopeDialog.account.id}/${field === 'courseIds' ? 'course-scope' : 'class-scope'}`, { [field]: scopeDialog[field] })
+    scopeDialog[field] = data.data[field].map(String)
+    ElMessage.success(courseScope ? '课程授权已更新' : '班级授权已更新')
+  } catch (err) {
+    notify(err.response?.data?.message || '授权范围更新失败')
+  } finally {
+    scopeDialog.savingType = ''
+  }
+}
+
+function closeScopeDialog() {
+  scopeDialogRequestId++
+  scopeDialog.loaded = false
+  scopeDialog.loading = false
+  scopeDialog.savingType = ''
+}
+
+function termLabel(termId) {
+  return options.terms.find(term => String(term.id) === String(termId))?.name || `学期 ${termId}`
+}
+
 async function run(action, successText, refresh = true) {
   try {
     await action()
@@ -203,7 +286,67 @@ async function run(action, successText, refresh = true) {
 
 async function addGrade() {
   const body = { ...forms.grade }
-  if (await run(() => api.post('/grades', body), '成绩已保存')) forms.grade.score = null
+  const result = editingGrade.value
+    ? run(() => api.patch(`/grades/${editingGrade.value.id}`, { ...body, version: editingGrade.value.version }), '成绩已更新')
+    : run(() => api.post('/grades', body), '成绩已保存')
+  if (await result) {
+    cancelGradeEdit()
+  }
+}
+
+function editGrade(row) {
+  editingGrade.value = { id: row.id, version: row.version }
+  Object.assign(forms.grade, {
+    studentId: row.student_id,
+    courseId: optionValue(options.courses, row.course_id),
+    termId: optionValue(options.terms, row.term_id),
+    credits: row.credits_snapshot,
+    assessmentType: row.assessment_type,
+    score: row.score_value,
+  })
+  const existing = options.students.some(student => String(student.id) === String(row.student_id))
+  if (!existing) options.students.push({ id: row.student_id, student_no: row.student_no, full_name: row.full_name })
+  document.getElementById('grade-entry')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function optionValue(items, id) {
+  return items.find(item => String(item.id) === String(id))?.id ?? id
+}
+
+function startNewGrade() {
+  cancelGradeEdit()
+  document.getElementById('grade-entry')?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function cancelGradeEdit() {
+  editingGrade.value = null
+  Object.assign(forms.grade, { studentId: '', courseId: '', termId: '', credits: null, assessmentType: 'EXAM', score: null })
+}
+
+async function deleteGrade(row) {
+  try {
+    await ElMessageBox.confirm(`确认删除 ${row.student_no} · ${row.course_name} 的成绩记录？`, '删除成绩', { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' })
+    await run(() => api.delete(`/grades/${row.id}`, { params: { version: row.version } }), '成绩已删除')
+  } catch (err) {
+    if (err !== 'cancel' && err !== 'close') notify(err.response?.data?.message || '删除成绩失败')
+  }
+}
+
+function emptyBatchRow() {
+  return { studentId: '', courseId: '', termId: '', credits: null, assessmentType: 'EXAM', score: null }
+}
+
+function addBatchRow() {
+  if (batchRows.value.length >= 100) return notify('单批最多录入100条成绩', 'warning')
+  batchRows.value.push(emptyBatchRow())
+}
+
+async function submitGradeBatch() {
+  if (!batchRows.value.length) return
+  if (await run(() => api.post('/grades/batch', batchRows.value), '成绩批次已保存')) {
+    batchDialog.value = false
+    batchRows.value = []
+  }
 }
 
 async function createDepartment() { return run(() => api.post('/admin/departments', { name: forms.foundation.department }), '学院已添加') }
@@ -333,7 +476,7 @@ onMounted(async () => {
         <div class="new-page-title">
           <h1>{{ pageTitle }}</h1>
           <div class="page-actions">
-            <el-button v-if="active === 'grades' && canWriteGrades" type="primary" :icon="Plus" @click="document.getElementById('grade-entry')?.scrollIntoView({ behavior: 'smooth' })">新增成绩</el-button>
+            <template v-if="active === 'grades' && canWriteGrades"><el-button type="primary" :icon="Plus" @click="startNewGrade">新增成绩</el-button><el-button @click="batchRows = [emptyBatchRow()]; batchDialog = true">批量录入</el-button></template>
             <el-dropdown class="account-dropdown" popper-class="account-dropdown-popper">
               <button class="header-avatar" aria-label="账户头像菜单"><img v-if="avatarUrl" :src="avatarUrl" alt=""/><el-icon v-else><UserFilled/></el-icon><span class="avatar-caret"><el-icon><ArrowDown/></el-icon></span></button>
               <template #dropdown><el-dropdown-menu><el-dropdown-item @click="openView('profile')">个人中心</el-dropdown-item><el-dropdown-item divided @click="logOut()">退出登录</el-dropdown-item></el-dropdown-menu></template>
@@ -392,7 +535,7 @@ onMounted(async () => {
             <el-select v-model="accountFilter.status" clearable placeholder="全部状态"><el-option label="启用" value="ACTIVE"/><el-option label="禁用" value="DISABLED"/></el-select>
           </div>
           <el-table :data="accountRows" v-loading="loading" stripe empty-text="没有匹配的账户">
-            <el-table-column prop="business_no" label="学号 / 工号" min-width="130"/><el-table-column prop="real_name" label="姓名" min-width="110"/><el-table-column prop="username" label="用户名" min-width="130"/><el-table-column prop="email" label="邮箱" min-width="170" show-overflow-tooltip/><el-table-column prop="phone" label="手机号" min-width="130"/><el-table-column label="角色" width="110"><template #default="scope">{{ roleLabels[scope.row.role] || scope.row.role }}</template></el-table-column><el-table-column prop="status" label="状态" width="100"/>
+            <el-table-column prop="business_no" label="学号 / 工号" min-width="130"/><el-table-column prop="real_name" label="姓名" min-width="110"/><el-table-column prop="username" label="用户名" min-width="130"/><el-table-column prop="email" label="邮箱" min-width="170" show-overflow-tooltip/><el-table-column prop="phone" label="手机号" min-width="130"/><el-table-column label="角色" width="110"><template #default="scope">{{ roleLabels[scope.row.role] || scope.row.role }}</template></el-table-column><el-table-column prop="status" label="状态" width="100"/><el-table-column label="授权" width="100"><template #default="scope"><el-button v-if="['TEACHER', 'COUNSELOR'].includes(scope.row.role)" link type="primary" @click="openScopeDialog(scope.row)">编辑范围</el-button><span v-else>—</span></template></el-table-column>
           </el-table>
           <div class="file-row"><el-upload :auto-upload="false" :show-file-list="false" accept=".xlsx" :on-change="onFileChange"><el-button><el-icon><Upload/></el-icon>{{ forms.file?.name || '选择账户工作簿' }}</el-button></el-upload><el-input v-model="forms.temporaryPassword" type="password" show-password autocomplete="new-password" aria-label="新账户临时密码" placeholder="新账户临时密码"/><el-button type="primary" :disabled="!forms.file || !forms.temporaryPassword" :loading="fileState.uploading" @click="importFile">导入账户</el-button></div>
           <el-progress v-if="fileState.uploading" :percentage="fileState.progress" :show-text="false"/>
@@ -404,6 +547,7 @@ onMounted(async () => {
           <div class="filter-toolbar student-filters"><el-input v-model="studentFilter.keyword" clearable aria-label="搜索学生" placeholder="搜索学号或姓名" @keyup.enter="paging.page=1;loadView()"/><el-select v-model="studentFilter.classId" clearable aria-label="按班级筛选" placeholder="全部负责班级"><el-option v-for="item in options.classes" :key="item.id" :label="item.name" :value="item.id"/></el-select><el-button @click="paging.page=1;loadView()">筛选</el-button></div>
           <el-table :data="rows" v-loading="loading" stripe empty-text="当前范围内没有学生">
             <el-table-column prop="student_no" label="学号" min-width="145"/><el-table-column prop="full_name" label="姓名" min-width="140"/><el-table-column prop="class_name" label="班级" min-width="180"/><el-table-column v-if="isAdmin" prop="major" label="专业" min-width="180"/>
+            <el-table-column label="操作" width="130" fixed="right"><template #default="scope"><el-button link type="primary" @click="openStudentDetail(scope.row)">成绩详情</el-button></template></el-table-column>
           </el-table>
           <el-pagination v-if="paging.total > paging.pageSize" v-model:current-page="paging.page" :page-size="paging.pageSize" :total="paging.total" layout="total, prev, pager, next" @current-change="loadView" />
         </section>
@@ -415,14 +559,24 @@ onMounted(async () => {
             <el-progress v-if="fileState.uploading" :percentage="fileState.progress" :show-text="false" />
             <div v-if="fileState.report" class="import-result">已处理 {{ fileState.report.total }} 行 · 新增 {{ fileState.report.created }} · 跳过 {{ fileState.report.skipped }} · 失败 {{ fileState.report.failed }}</div>
           </section>
-          <section v-if="canWriteGrades" id="grade-entry" class="entry-panel"><div class="panel-heading"><h2>录入成绩</h2></div>
-            <div class="grade-form"><label>学生<el-select v-model="forms.grade.studentId" filterable remote :remote-method="searchStudents" placeholder="搜索并选择学生"><el-option v-for="item in options.students" :key="item.id" :label="`${item.student_no} · ${item.full_name}`" :value="item.id"/></el-select></label><label>课程<el-select v-model="forms.grade.courseId" placeholder="选择课程"><el-option v-for="item in options.courses" :key="item.id" :label="item.name" :value="item.id"/></el-select></label><label>学期<el-select v-model="forms.grade.termId" placeholder="选择学期"><el-option v-for="item in options.terms" :key="item.id" :label="item.name" :value="item.id"/></el-select></label><label>考核类型<el-select v-model="forms.grade.assessmentType"><el-option label="考试" value="EXAM"/><el-option label="考查" value="ASSESSMENT"/></el-select></label><label>成绩<el-input-number v-model="forms.grade.score" :min="0" :max="100" :precision="2"/></label><el-button type="primary" @click="addGrade">保存成绩</el-button></div>
+          <section v-if="canWriteGrades" id="grade-entry" class="entry-panel"><div class="panel-heading"><h2>{{ editingGrade ? '修改成绩' : '录入成绩' }}</h2><el-button v-if="editingGrade" text @click="cancelGradeEdit">取消修改</el-button></div>
+            <div class="grade-form"><label>学生<el-select v-model="forms.grade.studentId" filterable remote :remote-method="searchStudents" placeholder="搜索并选择学生"><el-option v-for="item in options.students" :key="item.id" :label="`${item.student_no} · ${item.full_name}`" :value="item.id"/></el-select></label><label>课程<el-select v-model="forms.grade.courseId" placeholder="选择课程"><el-option v-for="item in options.courses" :key="item.id" :label="item.name" :value="item.id"/></el-select></label><label>学期<el-select v-model="forms.grade.termId" placeholder="选择学期"><el-option v-for="item in options.terms" :key="item.id" :label="item.name" :value="item.id"/></el-select></label><label>考核类型<el-select v-model="forms.grade.assessmentType"><el-option label="考试" value="EXAM"/><el-option label="考查" value="ASSESSMENT"/></el-select></label><label>成绩<el-input-number v-model="forms.grade.score" :min="0" :max="100" :precision="2"/></label><label>学分快照<el-input-number v-model="forms.grade.credits" :min="0" :max="999.99" :precision="2"/></label><el-button type="primary" @click="addGrade">{{ editingGrade ? '保存修改' : '保存成绩' }}</el-button></div>
           </section>
           <section class="table-panel">
             <div class="panel-heading"><h2>{{ isStudent ? '我的成绩' : '成绩记录' }}</h2><span>{{ paging.total }} 条记录</span></div>
+            <div v-if="isStudent" class="student-summary-list" v-loading="loading">
+              <article v-for="summary in mySummaries" :key="summary.termId" class="student-summary-row">
+                <strong>{{ termLabel(summary.termId) }}</strong>
+                <span>加权平均 <b>{{ summary.weightedAverage ?? '—' }}</b></span>
+                <span>GPA <b>{{ summary.gpa ?? '—' }}</b></span>
+                <span>已修学分 <b>{{ summary.totalCredits ?? '—' }}</b></span>
+                <span>班级排名 <b>{{ summary.classRank ?? '—' }}</b></span>
+              </article>
+            </div>
             <div class="filter-toolbar grade-filters"><el-input v-if="!isStudent" v-model="filters.keyword" clearable aria-label="搜索成绩" placeholder="搜索学号、姓名或课程" @keyup.enter="paging.page=1;loadView()"/><el-select v-model="filters.termId" clearable aria-label="按学期筛选" placeholder="全部学期"><el-option v-for="item in options.terms" :key="item.id" :label="item.name" :value="item.id"/></el-select><el-select v-model="filters.courseId" v-if="!isStudent" clearable aria-label="按课程筛选" placeholder="全部课程"><el-option v-for="item in options.courses" :key="item.id" :label="item.name" :value="item.id"/></el-select><el-select v-model="filters.classId" v-if="!isStudent" clearable aria-label="按班级筛选" placeholder="全部负责班级"><el-option v-for="item in options.classes" :key="item.id" :label="item.name" :value="item.id"/></el-select><el-input v-if="!isStudent" v-model="filters.scoreMin" aria-label="最低分" type="number" placeholder="最低分"/><el-input v-if="!isStudent" v-model="filters.scoreMax" aria-label="最高分" type="number" placeholder="最高分"/><el-button @click="paging.page=1;loadView()">筛选</el-button></div>
             <el-table :data="rows" v-loading="loading" stripe empty-text="当前筛选条件下没有成绩">
               <el-table-column prop="student_no" label="学号" min-width="130" v-if="!isStudent"/><el-table-column prop="full_name" label="学生" min-width="120" v-if="!isStudent"/><el-table-column prop="course_name" label="课程" min-width="170"/><el-table-column prop="term_name" label="学期" min-width="150"/><el-table-column prop="credits_snapshot" label="学分" width="100" align="right"/><el-table-column prop="assessment_type" label="考核" width="100"><template #default="scope">{{ scope.row.assessment_type === 'EXAM' ? '考试' : '考查' }}</template></el-table-column><el-table-column prop="score_value" label="成绩" width="110" align="right"/><el-table-column prop="grade_point" label="GPA" width="100" align="right"/>
+              <el-table-column v-if="canWriteGrades" label="操作" width="130" fixed="right"><template #default="scope"><el-button link type="primary" :icon="Edit" aria-label="修改成绩" @click="editGrade(scope.row)"/><el-button link type="danger" :icon="Delete" aria-label="删除成绩" @click="deleteGrade(scope.row)"/></template></el-table-column>
             </el-table>
             <el-pagination v-if="paging.total > paging.pageSize" v-model:current-page="paging.page" :page-size="paging.pageSize" :total="paging.total" layout="total, prev, pager, next" @current-change="loadView" />
           </section>
@@ -477,6 +631,67 @@ onMounted(async () => {
           </template>
         </div>
         <template #footer><el-button @click="foundationDialog.visible = false">取消</el-button><el-button type="primary" @click="submitFoundationDialog">保存</el-button></template>
+      </el-dialog>
+
+      <el-dialog v-model="studentDetail.visible" :title="studentDetail.student ? `${studentDetail.student.full_name} · 成绩详情` : '成绩详情'" width="min(960px, calc(100vw - 32px))" append-to-body class="student-detail-dialog" @closed="studentDetailRequestId++; studentDetail.loading = false">
+        <div v-loading="studentDetail.loading" class="student-detail-content">
+          <p v-if="studentDetail.student" class="student-detail-identity">{{ studentDetail.student.student_no }} · {{ studentDetail.student.class_name }}</p>
+          <section class="student-detail-section">
+            <h3>学期汇总</h3>
+            <el-table :data="studentDetail.summaries" size="small" empty-text="暂无成绩汇总">
+              <el-table-column label="学期" min-width="140"><template #default="scope">{{ termLabel(scope.row.termId) }}</template></el-table-column>
+              <el-table-column prop="recordCount" label="课程数" width="90" align="right"/>
+              <el-table-column prop="arithmeticAverage" label="算术平均" width="110" align="right"/>
+              <el-table-column prop="weightedAverage" label="加权平均" width="110" align="right"/>
+              <el-table-column prop="gpa" label="GPA" width="90" align="right"/>
+              <el-table-column prop="classRank" label="班级排名" width="100" align="right"/>
+            </el-table>
+          </section>
+          <section class="student-detail-section">
+            <h3>成绩记录</h3>
+            <el-table :data="studentDetail.records" size="small" max-height="360" empty-text="暂无成绩记录">
+              <el-table-column prop="course_name" label="课程" min-width="160"/>
+              <el-table-column prop="term_name" label="学期" min-width="150"/>
+              <el-table-column prop="credits_snapshot" label="学分" width="90" align="right"/>
+              <el-table-column prop="score_value" label="成绩" width="90" align="right"/>
+              <el-table-column prop="grade_point" label="GPA" width="80" align="right"/>
+            </el-table>
+          </section>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="scopeDialog.visible" :title="scopeDialog.account ? `${scopeDialog.account.real_name} · 授权范围` : '授权范围'" width="min(760px, calc(100vw - 32px))" append-to-body class="scope-dialog" @closed="closeScopeDialog">
+        <div v-loading="scopeDialog.loading" class="scope-dialog-content">
+          <section v-if="scopeDialog.account?.role === 'TEACHER'" class="scope-section">
+            <div class="scope-section-heading"><div><h3>授权课程</h3><span>{{ scopeDialog.courseIds.length }} 门</span></div><el-button type="primary" :disabled="!scopeDialog.loaded || Boolean(scopeDialog.savingType)" :loading="scopeDialog.savingType === 'course'" @click="saveAccountScope('course')">保存课程授权</el-button></div>
+            <el-checkbox-group v-model="scopeDialog.courseIds" class="scope-check-list">
+              <el-checkbox v-for="course in options.courses" :key="course.id" :value="String(course.id)">{{ course.name }} · {{ course.default_credits }} 学分</el-checkbox>
+            </el-checkbox-group>
+            <p v-if="!options.courses.length" class="scope-empty">当前没有可分配课程</p>
+          </section>
+          <section v-if="['TEACHER', 'COUNSELOR'].includes(scopeDialog.account?.role)" class="scope-section">
+            <div class="scope-section-heading"><div><h3>{{ scopeDialog.account?.role === 'TEACHER' ? '授权班级' : '负责班级' }}</h3><span>{{ scopeDialog.classIds.length }} 个</span></div><el-button type="primary" :disabled="!scopeDialog.loaded || Boolean(scopeDialog.savingType)" :loading="scopeDialog.savingType === 'class'" @click="saveAccountScope('class')">保存班级授权</el-button></div>
+            <el-checkbox-group v-model="scopeDialog.classIds" class="scope-check-list">
+              <el-checkbox v-for="item in options.classes" :key="item.id" :value="String(item.id)">{{ item.name }} · {{ item.entry_year }} 级</el-checkbox>
+            </el-checkbox-group>
+            <p v-if="!options.classes.length" class="scope-empty">当前没有可分配班级</p>
+          </section>
+        </div>
+      </el-dialog>
+
+      <el-dialog v-model="batchDialog" title="批量录入成绩" width="min(1100px, calc(100vw - 32px))" append-to-body class="grade-batch-dialog">
+        <div class="batch-grade-list">
+          <div v-for="(item, index) in batchRows" :key="index" class="batch-grade-row">
+            <label>学生<el-select v-model="item.studentId" filterable remote :remote-method="searchStudents" placeholder="选择学生"><el-option v-for="student in options.students" :key="student.id" :label="`${student.student_no} · ${student.full_name}`" :value="student.id"/></el-select></label>
+            <label>课程<el-select v-model="item.courseId" placeholder="选择课程"><el-option v-for="course in options.courses" :key="course.id" :label="course.name" :value="course.id"/></el-select></label>
+            <label>学期<el-select v-model="item.termId" placeholder="选择学期"><el-option v-for="term in options.terms" :key="term.id" :label="term.name" :value="term.id"/></el-select></label>
+            <label>考核<el-select v-model="item.assessmentType"><el-option label="考试" value="EXAM"/><el-option label="考查" value="ASSESSMENT"/></el-select></label>
+            <label>成绩<el-input-number v-model="item.score" :min="0" :max="100" :precision="2"/></label>
+            <label>学分<el-input-number v-model="item.credits" :min="0" :max="999.99" :precision="2"/></label>
+            <el-button text type="danger" :disabled="batchRows.length === 1" aria-label="移除该行" @click="batchRows.splice(index, 1)">移除</el-button>
+          </div>
+        </div>
+        <template #footer><el-button @click="addBatchRow">添加一行</el-button><el-button @click="batchDialog = false">取消</el-button><el-button type="primary" :loading="loading" @click="submitGradeBatch">提交批次</el-button></template>
       </el-dialog>
     </div>
 

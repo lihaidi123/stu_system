@@ -1,7 +1,7 @@
 package edu.stusystem.aop;
 
 import edu.stusystem.common.ApiException;
-import edu.stusystem.service.GradeGpaCalculation;
+import edu.stusystem.service.common.grade.GradeGpaCalculation;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.http.HttpStatus;
@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Aspect
 @Component
 public class GradeGpaAspect {
-    @Around("execution(* edu.stusystem.service.GradeGpaCalculator.calculate(..)) && args(score)")
+    @Around("execution(* edu.stusystem.service.common.grade.GradeGpaCalculator.calculate(..)) && args(score)")
     public GradeGpaCalculation calculate(BigDecimal score) {
         if (score == null || score.compareTo(BigDecimal.ZERO) < 0 || score.compareTo(BigDecimal.valueOf(100)) > 0 || score.scale() > 2) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SCORE", "成绩必须在0到100之间且最多两位小数");

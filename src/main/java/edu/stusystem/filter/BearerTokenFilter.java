@@ -2,7 +2,7 @@ package edu.stusystem.filter;
 
 import edu.stusystem.common.CurrentUser;
 import edu.stusystem.common.JwtService;
-import edu.stusystem.service.IdentityService;
+import edu.stusystem.service.common.identity.IdentityService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.dao.DataAccessException;

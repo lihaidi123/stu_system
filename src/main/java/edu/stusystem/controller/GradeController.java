@@ -1,9 +1,11 @@
 package edu.stusystem.controller;
 
 import edu.stusystem.common.CurrentUser;
-import edu.stusystem.service.DomainService;
-import edu.stusystem.service.GradeImportService;
-import edu.stusystem.service.XlsxWorkbookWriter;
+import edu.stusystem.service.counselor.CounselorService;
+import edu.stusystem.service.common.grade.GradeQueryService;
+import edu.stusystem.service.teacher.GradeService;
+import edu.stusystem.service.teacher.GradeImportService;
+import edu.stusystem.service.common.file.XlsxWorkbookWriter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,14 +21,20 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1")
 public class GradeController {
-    private final DomainService domain;
+    private final GradeQueryService gradeQueries;
+    private final GradeService grades;
+    private final CounselorService counselors;
     private final GradeImportService imports;
     private final XlsxWorkbookWriter workbooks;
 
-    public GradeController(DomainService domain, GradeImportService imports, XlsxWorkbookWriter workbooks) {
-        this.domain = domain;
+    public GradeController(GradeQueryService gradeQueries, GradeService grades,
+                           GradeImportService imports, XlsxWorkbookWriter workbooks,
+                           CounselorService counselors) {
+        this.gradeQueries = gradeQueries;
+        this.grades = grades;
         this.imports = imports;
         this.workbooks = workbooks;
+        this.counselors = counselors;
     }
 
     @GetMapping("/grades")
@@ -36,7 +44,12 @@ public class GradeController {
                   @RequestParam(required = false) BigDecimal scoreMin, @RequestParam(required = false) BigDecimal scoreMax,
                   @RequestParam(required = false) String keyword, @RequestParam(defaultValue = "1") int page,
                   @RequestParam(defaultValue = "20") int pageSize) {
-        return envelope(domain.gradePage(user, studentId, termId, classId, courseId, scoreMin, scoreMax, keyword, page, pageSize));
+        var result = "COUNSELOR".equals(user.role())
+                ? counselors.gradePage(user, studentId, termId, classId, courseId,
+                        scoreMin, scoreMax, keyword, page, pageSize)
+                : gradeQueries.gradePage(user, studentId, termId, classId, courseId,
+                        scoreMin, scoreMax, keyword, page, pageSize);
+        return envelope(result);
     }
 
     @GetMapping("/grades/import-template")
@@ -57,7 +70,7 @@ public class GradeController {
             @RequestParam(required = false) Long classId, @RequestParam(required = false) Long courseId,
             @RequestParam(required = false) BigDecimal scoreMin, @RequestParam(required = false) BigDecimal scoreMax,
             @RequestParam(required = false) String keyword) {
-        var rows = domain.gradeExportRows(user, studentId, termId, classId, courseId, scoreMin, scoreMax, keyword)
+        var rows = gradeQueries.gradeExportRows(user, studentId, termId, classId, courseId, scoreMin, scoreMax, keyword)
                 .stream().map(row -> List.of(text(row.get("student_no")), text(row.get("full_name")),
                         text(row.get("course_name")), text(row.get("term_name")), text(row.get("credits_snapshot")),
                         "EXAM".equals(row.get("assessment_type")) ? "考试" : "考查", text(row.get("score_value")),
@@ -65,12 +78,20 @@ public class GradeController {
         return xlsx("grades.xlsx", "成绩", List.of("学号", "姓名", "课程名称", "学期", "学分", "考核性质", "成绩", "GPA"), rows);
     }
 
-    @PostMapping("/grades") Object addGrade(@AuthenticationPrincipal CurrentUser user, @RequestBody Map<String,Object> body) { return envelope(domain.addGrade(user, body)); }
-    @PostMapping("/grades/batch") Object addGradesBatch(@AuthenticationPrincipal CurrentUser user, @RequestBody List<Map<String,Object>> items) { return envelope(domain.addGradesBatch(user, items)); }
-    @PatchMapping("/grades/{id}") Object updateGrade(@AuthenticationPrincipal CurrentUser user, @PathVariable long id, @RequestBody Map<String,Object> body) { return envelope(domain.updateGrade(user, id, body)); }
-    @DeleteMapping("/grades/{id}") Object deleteGrade(@AuthenticationPrincipal CurrentUser user, @PathVariable long id, @RequestParam long version) { return envelope(domain.deleteGrade(user, id, version)); }
-    @GetMapping("/classes/{classId}/rankings") Object rankings(@AuthenticationPrincipal CurrentUser user, @PathVariable long classId, @RequestParam long termId) { return envelope(domain.rankings(user, classId, termId)); }
-    @GetMapping("/classes/{classId}/rankings/all-terms") Object allTermRankings(@AuthenticationPrincipal CurrentUser user, @PathVariable long classId) { return envelope(domain.allTermRankings(user, classId)); }
+    @PostMapping("/grades") Object addGrade(@AuthenticationPrincipal CurrentUser user, @RequestBody Map<String,Object> body) { return envelope(grades.addGrade(user, body)); }
+    @PostMapping("/grades/batch") Object addGradesBatch(@AuthenticationPrincipal CurrentUser user, @RequestBody List<Map<String,Object>> items) { return envelope(grades.addGradesBatch(user, items)); }
+    @PatchMapping("/grades/{id}") Object updateGrade(@AuthenticationPrincipal CurrentUser user, @PathVariable long id, @RequestBody Map<String,Object> body) { return envelope(grades.updateGrade(user, id, body)); }
+    @DeleteMapping("/grades/{id}") Object deleteGrade(@AuthenticationPrincipal CurrentUser user, @PathVariable long id, @RequestParam long version) { return envelope(grades.deleteGrade(user, id, version)); }
+    @GetMapping("/classes/{classId}/rankings") Object rankings(@AuthenticationPrincipal CurrentUser user, @PathVariable long classId, @RequestParam long termId) {
+        return envelope("COUNSELOR".equals(user.role())
+                ? counselors.rankings(user, classId, termId)
+                : gradeQueries.rankings(user, classId, termId));
+    }
+    @GetMapping("/classes/{classId}/rankings/all-terms") Object allTermRankings(@AuthenticationPrincipal CurrentUser user, @PathVariable long classId) {
+        return envelope("COUNSELOR".equals(user.role())
+                ? counselors.allTermRankings(user, classId)
+                : gradeQueries.allTermRankings(user, classId));
+    }
 
     private ResponseEntity<byte[]> xlsx(String filename, String sheet, List<String> headers, List<List<String>> rows) {
         return ResponseEntity.ok().contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))

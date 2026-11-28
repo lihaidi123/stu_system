@@ -2,10 +2,11 @@ package edu.stusystem.controller;
 
 import edu.stusystem.common.ApiException;
 import edu.stusystem.common.CurrentUser;
-import edu.stusystem.service.AccountImportService;
-import edu.stusystem.service.DomainService;
-import edu.stusystem.service.IdentityService;
-import edu.stusystem.service.XlsxWorkbookWriter;
+import edu.stusystem.service.admin.AccountImportService;
+import edu.stusystem.service.admin.DomainCreateService;
+import edu.stusystem.service.common.identity.IdentityService;
+import edu.stusystem.service.admin.TeachingAdminService;
+import edu.stusystem.service.common.file.XlsxWorkbookWriter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,24 +22,27 @@ import java.util.Map;
 @RequestMapping("/api/v1/admin/accounts")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminAccountController {
-    private final DomainService domain;
+    private final DomainCreateService domainCreate;
+    private final TeachingAdminService teachingAdmin;
     private final IdentityService identity;
     private final AccountImportService imports;
     private final XlsxWorkbookWriter workbooks;
 
-    public AdminAccountController(DomainService domain, IdentityService identity, AccountImportService imports, XlsxWorkbookWriter workbooks) {
-        this.domain = domain;
+    public AdminAccountController(DomainCreateService domainCreate, TeachingAdminService teachingAdmin,
+                                  IdentityService identity, AccountImportService imports, XlsxWorkbookWriter workbooks) {
+        this.domainCreate = domainCreate;
+        this.teachingAdmin = teachingAdmin;
         this.identity = identity;
         this.imports = imports;
         this.workbooks = workbooks;
     }
 
     @GetMapping
-    Object list() { return envelope(domain.accounts()); }
+    Object list() { return envelope(teachingAdmin.accounts()); }
 
     @PostMapping
     Object create(@AuthenticationPrincipal CurrentUser user, @RequestBody Map<String,Object> body) {
-        return envelope(domain.create(user, "accounts", body));
+        return envelope(domainCreate.create(user, "accounts", body));
     }
 
     @GetMapping("/import-template")
@@ -57,7 +61,7 @@ public class AdminAccountController {
                                   @RequestParam(required = false) String keyword,
                                   @RequestParam(required = false) String role,
                                   @RequestParam(required = false) String status) {
-        var rows = domain.accountExportRows(user, keyword, role, status).stream().map(row -> List.of(
+        var rows = teachingAdmin.accountExportRows(user, keyword, role, status).stream().map(row -> List.of(
                 text(row.get("business_no")), text(row.get("username")), text(row.get("real_name")),
                 text(row.get("email")), text(row.get("phone")), text(row.get("role")), text(row.get("status")))).toList();
         return xlsx("accounts.xlsx", "用户", List.of("学号/工号", "用户名", "姓名", "邮箱", "手机号", "角色", "状态"), rows);
@@ -81,8 +85,30 @@ public class AdminAccountController {
     @PutMapping("/{id}/{scopeType}/{targetId}")
     Object assign(@AuthenticationPrincipal CurrentUser user, @PathVariable long id,
                   @PathVariable String scopeType, @PathVariable long targetId) {
-        domain.assign(user, id, scopeType, targetId);
+        teachingAdmin.assign(user, id, scopeType, targetId);
         return envelope(Map.of("assigned", true));
+    }
+
+    @GetMapping("/{id}/course-scope")
+    Object courseScope(@AuthenticationPrincipal CurrentUser user, @PathVariable long id) {
+        return envelope(teachingAdmin.courseScope(user, id));
+    }
+
+    @PutMapping("/{id}/course-scope")
+    Object replaceCourseScope(@AuthenticationPrincipal CurrentUser user, @PathVariable long id,
+                              @RequestBody Map<String, List<Long>> body) {
+        return envelope(teachingAdmin.replaceCourseScope(user, id, body.get("courseIds")));
+    }
+
+    @GetMapping("/{id}/class-scope")
+    Object classScope(@AuthenticationPrincipal CurrentUser user, @PathVariable long id) {
+        return envelope(teachingAdmin.classScope(user, id));
+    }
+
+    @PutMapping("/{id}/class-scope")
+    Object replaceClassScope(@AuthenticationPrincipal CurrentUser user, @PathVariable long id,
+                             @RequestBody Map<String, List<Long>> body) {
+        return envelope(teachingAdmin.replaceClassScope(user, id, body.get("classIds")));
     }
 
     private ResponseEntity<byte[]> xlsx(String filename, String sheet, List<String> headers, List<List<String>> rows) {

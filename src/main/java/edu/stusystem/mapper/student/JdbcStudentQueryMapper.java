@@ -38,8 +38,6 @@ public class JdbcStudentQueryMapper implements StudentQueryMapper {
             case "TEACHER" -> {
                 conditions.add("EXISTS (SELECT 1 FROM staff_class_scope sc WHERE sc.class_id=s.class_id AND sc.staff_account_id=?)");
                 args.add(filter.accountId());
-                conditions.add("EXISTS (SELECT 1 FROM grade_record g JOIN teacher_course_scope tc ON tc.course_id=g.course_id WHERE g.student_id=s.id AND tc.teacher_account_id=?)");
-                args.add(filter.accountId());
             }
             case "COUNSELOR" -> {
                 conditions.add("EXISTS (SELECT 1 FROM staff_class_scope sc WHERE sc.class_id=s.class_id AND sc.staff_account_id=?)");

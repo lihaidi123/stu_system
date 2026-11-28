@@ -28,7 +28,7 @@ Add grade workbook import through the existing `addGradesBatch` transactional pa
 
 Add grade export using the same role-scoped filter builder as grade listing, without pagination. Account export remains administrator-only and omits all credentials. Workbook output writes user text as explicit string cells to prevent formula execution.
 
-Extend the existing Vue role workbench for administrator account files, administrator/teacher grade files, and authenticated profile/avatar operations. The UI consumes server reports and stable errors, shows progress/error/empty/re-login states, and never implements authorization as a client-only rule. Record LeiBox sources and capture ego-browser evidence at 1440x900, 1280x800, 768x1024, and 390x844.
+Extend the existing Vue role workbench for administrator account files, administrator/teacher grade files, and authenticated profile/avatar operations. The UI consumes server reports and stable errors, shows progress/error/empty/re-login states, and never implements authorization as a client-only rule. Record LeiBox sources and capture ego-browser evidence at 1440x900, 1280x800, and 768x1024. A 2026-11-28 user clarification excludes mobile viewport review.
 
 ## Contracts and Safety
 
@@ -54,7 +54,7 @@ The required account routes are `GET /api/v1/admin/accounts/import-template`, `P
 5. Add avatar metadata, local/COS adapters, lifecycle recovery tests, and API.
 6. Add grade workbook template/import/export through existing scoped query and batch-write paths.
 7. Add Vue workflows, source records, accessibility/responsive review, and evidence.
-8. Run focused unit tests, isolated MySQL and Redis integration tests, full Maven suite/package, OpenAPI smoke checks, frontend build, and four viewport browser review. Update requirement and task matrices only from executed results; run AOCI maintenance once the final source and docs are stable.
+8. Run focused unit tests, isolated MySQL and Redis integration tests, full Maven suite/package, OpenAPI smoke checks, frontend build, and browser review at the three in-scope desktop/tablet viewports. Update requirement and task matrices only from executed results; run AOCI maintenance once the final source and docs are stable.
 
 ## Failure and Transaction Behavior
 
