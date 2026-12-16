@@ -1,0 +1,11 @@
+const task = await taskSpace(15)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.fill('input[aria-label="工号"]', 'SYN-UI-COUNSELOR')
+await page.fill('input[aria-label="登录用户名"]', 'synthetic-counselor')
+await page.click('.assistant-write-draft-card button')
+await page.waitForFunction(() => {
+  const card = document.querySelector('.assistant-write-draft-card')
+  return !!card && !card.innerText.includes('请先补充并保存上方必填信息') && !card.querySelector('input[aria-label="工号"]')
+}, undefined, { timeout: 10000 })
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot({ scope: 'full_page' }) })

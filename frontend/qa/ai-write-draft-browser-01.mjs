@@ -1,0 +1,11 @@
+const task = await taskSpace("AI write draft synthetic UI review")
+const page = task.page("p1")
+await page.goto("http://127.0.0.1:5199/")
+await page.evaluate(() => {
+  localStorage.setItem('token', 'synthetic-ai-write-review-token')
+  localStorage.setItem('user', JSON.stringify({ id: 9001, username: 'qa-admin', realName: 'Synthetic Admin', role: 'ADMIN', mustChangePassword: false }))
+  localStorage.setItem('ai-summary-enabled:9001', 'false')
+})
+await page.reload({ waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(1200)
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot({ scope: 'full_page' }) })

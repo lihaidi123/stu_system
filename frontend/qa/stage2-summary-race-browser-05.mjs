@@ -1,0 +1,5 @@
+const task = await taskSpace(5)
+const page = task.page('p1')
+await page.mouse.click(330, 120, { label: 'open term selector' })
+await page.waitForTimeout(150)
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot() })

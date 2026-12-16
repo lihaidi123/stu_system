@@ -1,0 +1,7 @@
+const task = await taskSpace(11)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.fill('textarea[aria-label="消息内容"]', '请删除账户 Synthetic Teacher')
+await page.click('button[aria-label="发送"]')
+await page.waitForFunction(() => document.querySelector('.assistant-write-draft-card'), undefined, { timeout: 15000 })
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot({ scope: 'full_page' }) })

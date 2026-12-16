@@ -1,0 +1,13 @@
+const spaces = await listTaskSpaces()
+const existing = spaces.find(space => space.name === 'FULL-MATRIX stage2 summary race 2026-12-13')
+const task = existing ? await taskSpace(existing.id) : await taskSpace('FULL-MATRIX stage2 summary race 2026-12-13')
+const page = (await task.pages())[0] ?? await task.newPage()
+await page.goto('http://127.0.0.1:5209/')
+await page.evaluate(() => {
+  localStorage.setItem('token', 'synthetic-stage2-summary-race-token')
+  localStorage.setItem('user', JSON.stringify({ id: 9201, username: 'stage2-summary-admin', realName: '阶段二合成管理员', role: 'ADMIN' }))
+  localStorage.setItem('ai-summary-enabled:9201', 'true')
+})
+await page.reload({ waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(1800)
+console.log({ taskSpaceId: task.spaceId, page: page.label, url: await page.url(), snapshot: await page.snapshot({ scope: 'full_page' }) })

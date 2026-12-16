@@ -1,0 +1,7 @@
+const spaces = await listTaskSpaces()
+const entry = spaces.find(item => item.name === "QA-22 TEACHER real API profile contact save")
+const task = await taskSpace(entry.id)
+const page = task.page("p1")
+console.log(await page.click("css=button.account-profile"))
+await page.waitForTimeout(250)
+console.log(await page.snapshot())

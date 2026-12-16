@@ -1,0 +1,7 @@
+const task = await taskSpace(11)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.evaluate(() => document.querySelector('.assistant-write-draft-card')?.scrollIntoView({block:'end',behavior:'instant'}))
+await page.waitForTimeout(100)
+const screenshot = await page.screenshot({ path: 'D:/ProjectsX/stu_system/docs/evidence/stage2/real-ui/account-delete-executed-visible-2026-12-13.png' })
+console.log({ screenshot, scrollTop: await page.evaluate(() => document.querySelector('.assistant-messages')?.scrollTop) })

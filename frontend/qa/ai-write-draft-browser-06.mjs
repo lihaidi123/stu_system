@@ -1,0 +1,6 @@
+const task = await taskSpace(1)
+const page = task.page('p1')
+await page.evaluate(() => { const node = document.querySelector('.assistant-messages'); if (node) node.scrollTop = 280 })
+await page.waitForTimeout(150)
+console.log(await page.snapshot({ scope: 'full_page' }))
+await page.screenshot({ path: 'D:/ProjectsX/stu_system/docs/evidence/ai-write/admin-drafts-profile-input.png' })

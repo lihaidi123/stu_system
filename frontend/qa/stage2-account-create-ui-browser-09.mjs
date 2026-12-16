@@ -1,0 +1,5 @@
+const task = await taskSpace(17)
+const page = task.page('p4')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+const screenshot = await page.screenshot({ path: 'D:/ProjectsX/stu_system/docs/evidence/stage2/real-ui/account-create-duplicate-identifier-2026-12-13.png' })
+console.log({screenshot, dialog:await page.evaluate(()=>document.querySelector('.assistant-write-confirm-dialog')?.innerText)})

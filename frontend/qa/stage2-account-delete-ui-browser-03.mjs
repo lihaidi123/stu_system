@@ -1,0 +1,5 @@
+const task = await taskSpace(11)
+const page = task.page('p2')
+await page.click('nav button:nth-child(6)')
+await page.waitForTimeout(800)
+console.log(await page.snapshot({ scope: 'full_page' }))

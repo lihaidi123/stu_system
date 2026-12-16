@@ -1,0 +1,6 @@
+const task=await taskSpace(23)
+const page=task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})
+await page.waitForTimeout(400)
+const screenshot=await page.screenshot({path:'D:/ProjectsX/stu_system/docs/evidence/stage2/real-ui/counselor-class-scope-clear-confirmation-modal-2026-12-13.png'})
+console.log({screenshot,dialog:await page.evaluate(()=>({text:document.querySelector('.assistant-write-confirm-dialog')?.innerText,rect:document.querySelector('.assistant-write-confirm-dialog')?.getBoundingClientRect().toJSON()}))})

@@ -1,0 +1,3 @@
+const space = await taskSpace(1);
+const page = space.page("p1");
+console.log(await page.snapshot());

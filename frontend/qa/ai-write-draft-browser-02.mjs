@@ -1,0 +1,6 @@
+const task = await taskSpace(17)
+const page = task.page("p1")
+await page.click('button.new-nav-item:nth-child(6)')
+await page.waitForTimeout(500)
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot({ scope: 'full_page' }) })
+await page.screenshot({ path: 'D:/ProjectsX/stu_system/docs/evidence/ai-write/admin-drafts-incomplete-desktop.png', fullPage: true })

@@ -1,0 +1,189 @@
+{
+  "date": "2026-11-29",
+  "environment": "Java23.0.1/Maven3.9.13/Boot4.0.10/MySQL9.6/FlywayV1-V5",
+  "groups": [
+    {
+      "name": "selected-package",
+      "suites": [
+        {
+          "name": "edu.stusystem.config.AiModelConfigurationTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.config.AiProviderStubTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.aop.GradeGpaAspectTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.GradeGpaAspectTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.api.ApiErrorsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.common.ApiErrorsTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.controller.AuthControllerCaptchaTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.filter.BearerTokenFilterTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.security.BearerTokenFilterTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.AccountImportServiceTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.grade.GradeMetricsTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.grade.GradeRankingTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.GradeImportServiceTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.SensitivePasswordVerificationServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.scope.ScopedQueryServiceTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.grade.BoundedRankingQueryTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.grade.BoundedAnalyticsQueryTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "edu.stusystem.service.common.ai.AiPermissionExplanationServiceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "ai-mysql-scope-and-permissions",
+      "suites": [
+        {
+          "name": "edu.stusystem.service.common.scope.ScopedQueryMySqlTest",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "stage4-regression",
+      "suites": [
+        {
+          "name": "edu.stusystem.service.Stage4AccountSecurityMySqlTest",
+          "tests": 27,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "totalDistinctTests": 98,
+  "fixtures": [
+    {
+      "schema": "stu_ai_test_scope20261129_f31d4015",
+      "mysql": "local dedicated schema",
+      "testsExit": 0,
+      "schemaDropped": true,
+      "redisStopped": true,
+      "redisPort": 14264
+    },
+    {
+      "schema": "stu_stage4_test_aiscope20261129_f3a32175",
+      "mysql": "local dedicated schema",
+      "testsExit": 0,
+      "schemaDropped": true,
+      "redisStopped": true,
+      "redisPort": 3941
+    }
+  ],
+  "notRun": [
+    "full-suite",
+    "Stage3MySql",
+    "real-DeepSeek",
+    "assistant-session-streaming-auth",
+    "AI-writes",
+    "frontend-build",
+    "browser"
+  ]
+}

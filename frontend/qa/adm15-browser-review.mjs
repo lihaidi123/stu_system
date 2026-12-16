@@ -1,0 +1,11 @@
+const task = await taskSpace('ADM-15 semester trend review')
+const page = task.page('p1')
+await page.goto('http://127.0.0.1:5192/')
+await page.evaluate(() => {
+  localStorage.setItem('token', 'synthetic-local-review-token')
+  localStorage.setItem('user', JSON.stringify({ id: 9001, username: 'qa-admin', realName: '合成管理员', role: 'ADMIN' }))
+  localStorage.setItem('ai-summary-enabled:9001', 'false')
+})
+await page.reload({ waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(1500)
+console.log({ taskSpaceId: task.spaceId, page: page.label, snapshot: await page.snapshot({ scope: 'full_page' }) })

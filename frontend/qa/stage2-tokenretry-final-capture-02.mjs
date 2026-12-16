@@ -1,0 +1,8 @@
+const task=await taskSpace(52)
+const page=task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false})
+await page.evaluate(()=>document.querySelector('.assistant-write-draft-card')?.scrollIntoView({block:'end',behavior:'instant'}))
+await page.waitForTimeout(250)
+const state=await page.evaluate(()=>({scrollTop:document.querySelector('.assistant-messages')?.scrollTop,card:document.querySelector('.assistant-write-draft-card')?.innerText}))
+const screenshot=await page.screenshot({path:'D:/ProjectsX/stu_system/docs/evidence/stage2/real-ui/write-confirmation-tamper-valid-retry-2026-12-13.png'})
+console.log({state,screenshot})

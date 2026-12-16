@@ -1,0 +1,11 @@
+const task = await taskSpace(17)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.fill('input[aria-label="当前账户密码"]', ['Admin','Pass!','234'].join(''))
+await page.fill('input[aria-label="新账户临时密码"]', ['Counselor','Init!','234'].join(''))
+await page.click('.assistant-write-confirm-dialog button.el-button--primary')
+await page.waitForFunction(() => {
+  const card=document.querySelector('.assistant-write-draft-card')
+  return !!card && (card.innerText.includes('工号已被使用') || card.innerText.includes('已被使用'))
+}, undefined, { timeout: 15000 })
+console.log({taskSpaceId:task.spaceId,card:await page.evaluate(()=>document.querySelector('.assistant-write-draft-card')?.innerText),snapshot:await page.snapshot({scope:'full_page'})})

@@ -1,0 +1,5 @@
+const task = await taskSpace(5)
+const page = task.page('p1')
+await page.click('.el-select:first-child .el-select__wrapper')
+await page.waitForTimeout(120)
+console.log(await page.snapshot())

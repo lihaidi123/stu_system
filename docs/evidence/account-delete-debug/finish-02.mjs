@@ -1,0 +1,3 @@
+const task = await taskSpace(15)
+await task.finish({ keep: [] })
+console.log('browser task space finished')

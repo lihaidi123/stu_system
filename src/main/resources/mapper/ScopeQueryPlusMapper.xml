@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.stusystem.mapper.scope.ScopeQueryPlusMapper">
+ <sql id="table"><choose><when test="r == 'STUDENT'">student_profile</when><when test="r == 'CLASS'">academic_class</when><when test="r == 'COURSE'">course_catalog</when><otherwise>academic_term</otherwise></choose></sql>
+ <sql id="label"><choose><when test="r == 'STUDENT'">x.full_name</when><otherwise>x.name</otherwise></choose></sql>
+ <sql id="scope">
+  <choose>
+   <when test="u.role == 'ADMIN'">1=1</when>
+   <when test="u.role == 'STUDENT' and u.studentId != null">
+    <choose>
+     <when test="r == 'STUDENT'">x.id=#{u.studentId}</when>
+     <when test="r == 'CLASS'">EXISTS(SELECT 1 FROM student_profile s WHERE s.id=#{u.studentId} AND s.class_id=x.id)</when>
+     <when test="r == 'COURSE'">EXISTS(SELECT 1 FROM grade_record g WHERE g.student_id=#{u.studentId} AND g.course_id=x.id)</when>
+     <when test="r == 'TERM'">EXISTS(SELECT 1 FROM student_profile s WHERE s.id=#{u.studentId})</when>
+     <otherwise>1=0</otherwise>
+    </choose>
+   </when>
+   <when test="u.role == 'TEACHER' or u.role == 'COUNSELOR'">
+    <choose>
+     <when test="r == 'STUDENT'">EXISTS(SELECT 1 FROM staff_class_scope sc WHERE sc.staff_account_id=#{u.id} AND sc.class_id=x.class_id)</when>
+     <when test="r == 'CLASS'">EXISTS(SELECT 1 FROM staff_class_scope sc WHERE sc.staff_account_id=#{u.id} AND sc.class_id=x.id)</when>
+     <when test="r == 'COURSE' and u.role == 'TEACHER'">EXISTS(SELECT 1 FROM teacher_course_scope tc WHERE tc.teacher_account_id=#{u.id} AND tc.course_id=x.id) AND EXISTS(SELECT 1 FROM staff_class_scope sc WHERE sc.staff_account_id=#{u.id})</when>
+     <when test="r == 'COURSE'">EXISTS(SELECT 1 FROM grade_record g JOIN student_profile s ON s.id=g.student_id JOIN staff_class_scope sc ON sc.class_id=s.class_id WHERE g.course_id=x.id AND sc.staff_account_id=#{u.id})</when>
+     <when test="r == 'TERM' and u.role == 'TEACHER'">EXISTS(SELECT 1 FROM staff_class_scope sc WHERE sc.staff_account_id=#{u.id}) AND EXISTS(SELECT 1 FROM teacher_course_scope tc WHERE tc.teacher_account_id=#{u.id})</when>
+     <when test="r == 'TERM'">EXISTS(SELECT 1 FROM staff_class_scope sc WHERE sc.staff_account_id=#{u.id})</when>
+     <otherwise>1=0</otherwise>
+    </choose>
+   </when>
+   <otherwise>1=0</otherwise>
+  </choose>
+ </sql>
+ <sql id="keyword"><if test="keyword != null and !keyword.isBlank()">AND LOWER(<include refid="label"/>) LIKE CONCAT('%',#{keyword},'%') ESCAPE '!'</if></sql>
+ <select id="visible" resultType="boolean">SELECT EXISTS(SELECT 1 FROM <include refid="table"/> x WHERE <include refid="scope"/> AND x.id=#{targetId})</select>
+ <select id="count" resultType="long">SELECT COUNT(*) FROM <include refid="table"/> x WHERE <include refid="scope"/> <include refid="keyword"/></select>
+ <select id="options" resultType="map">SELECT CAST(x.id AS CHAR) id,<include refid="label"/> name FROM <include refid="table"/> x WHERE <include refid="scope"/> <include refid="keyword"/> ORDER BY <if test="r == 'TERM'">x.academic_year,x.term_order,</if><include refid="label"/>,x.id LIMIT #{limit} OFFSET #{offset}</select>
+ <select id="option" resultType="map">SELECT CAST(x.id AS CHAR) id,<include refid="label"/> name FROM <include refid="table"/> x WHERE <include refid="scope"/> AND x.id=#{targetId}</select>
+ <select id="scopeKeys" resultType="string">
+  <choose>
+   <when test="u.role == 'TEACHER'">SELECT CONCAT('CLASS:',class_id) scope_key FROM staff_class_scope WHERE staff_account_id=#{u.id} UNION ALL SELECT CONCAT('COURSE:',course_id) FROM teacher_course_scope WHERE teacher_account_id=#{u.id} ORDER BY scope_key</when>
+   <when test="u.role == 'COUNSELOR'">SELECT CONCAT('CLASS:',class_id) scope_key FROM staff_class_scope WHERE staff_account_id=#{u.id} ORDER BY class_id</when>
+   <when test="u.role == 'STUDENT' and u.studentId != null">SELECT CONCAT('SELF_CLASS:',class_id) scope_key FROM student_profile WHERE id=#{u.studentId}</when>
+   <otherwise>SELECT CAST(NULL AS CHAR) WHERE 1=0</otherwise>
+  </choose>
+ </select>
+</mapper>

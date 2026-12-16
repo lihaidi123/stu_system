@@ -1,0 +1,2 @@
+ALTER TABLE ai_conversation
+  ADD COLUMN title VARCHAR(80) NOT NULL DEFAULT '新会话';

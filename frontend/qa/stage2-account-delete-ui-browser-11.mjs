@@ -1,0 +1,6 @@
+const task = await taskSpace(11)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.click('nav button:nth-child(6)')
+await page.waitForFunction(() => document.querySelector('.assistant-write-draft-card'), undefined, { timeout: 15000 })
+console.log({ taskSpaceId: task.spaceId, snapshot: await page.snapshot({ scope: 'full_page' }) })

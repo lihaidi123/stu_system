@@ -1,0 +1,3 @@
+package edu.stusystem.mapper.audit;
+import org.springframework.stereotype.Repository;
+@Repository public class MyBatisAuditEventMapper implements AuditEventMapper { private final AuditEventPlusMapper mapper; public MyBatisAuditEventMapper(AuditEventPlusMapper mapper){this.mapper=mapper;} public void insert(AuditEvent event){AuditEventEntity x=new AuditEventEntity();x.setActorId(event.actorId());x.setActorName(event.actorName());x.setRole(event.role());x.setAction(event.action());x.setTargetType(event.targetType());x.setTargetId(event.targetId());x.setOutcome(event.outcome());x.setErrorCode(event.errorCode());x.setTraceId(event.traceId());mapper.insert(x);} }

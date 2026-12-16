@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/stu_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ""
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+student:
+  avatar:
+    provider: local
+    local-root: data/avatars
+
+
+# Provider wiring only; assistant endpoints/tools are implemented in later AI tasks.
+# Keep disabled unless explicitly testing locally. Never commit a real key.
+ai:
+  assistant:
+    enabled: false
+    api-key: ${DEEPSEEK_API_KEY:}
+    base-url: https://api.deepseek.com
+    model: deepseek-chat
+    title-model: ${AI_ASSISTANT_TITLE_MODEL:deepseek-chat}
+    timeout: 45s
+    max-output-tokens: 2048

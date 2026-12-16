@@ -1,0 +1,7 @@
+const task = await taskSpace(11)
+const page = task.page('p2')
+await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await page.click('.assistant-write-draft-card button')
+await page.waitForSelector('[role="dialog"]')
+await page.waitForTimeout(200)
+console.log({ dialog: await page.evaluate(() => document.querySelector('[role="dialog"]')?.innerText), snapshot: await page.snapshot({ scope: 'full_page' }) })

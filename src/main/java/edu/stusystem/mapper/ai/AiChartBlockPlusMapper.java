@@ -1,0 +1,7 @@
+package edu.stusystem.mapper.ai;
+import edu.stusystem.dto.ai.AiChartIntent; import org.apache.ibatis.annotations.*; import java.util.*;
+@Mapper public interface AiChartBlockPlusMapper {
+ @Insert("INSERT INTO ai_chart_block(id,message_id,block_order,chart_type,metric,group_by,student_id) SELECT #{blockId},m.id,#{order},#{type},#{metric},#{groupBy},#{studentId} FROM ai_message m WHERE m.id=#{messageId} AND m.conversation_id=#{conversationId} AND m.role='USER'") int insert(String blockId,String conversationId,String messageId,int order,String type,String metric,String groupBy,Long studentId);
+ @Select("<script>SELECT b.id,m.conversation_id,b.message_id,b.block_order,b.chart_type,b.metric,b.group_by,b.student_id FROM ai_chart_block b JOIN ai_message m ON m.id=b.message_id WHERE b.message_id IN <foreach item='id' collection='ids' open='(' separator=',' close=')'>#{id}</foreach> ORDER BY b.message_id,b.block_order</script>") List<Map<String,Object>> findForMessages(@Param("ids") List<String> ids);
+ @Select("SELECT b.id,m.conversation_id,b.message_id,b.block_order,b.chart_type,b.metric,b.group_by,b.student_id FROM ai_chart_block b JOIN ai_message m ON m.id=b.message_id JOIN ai_conversation c ON c.id=m.conversation_id WHERE c.id=#{conversationId} AND b.id=#{blockId} AND c.owner_account_id=#{accountId}") Map<String,Object> findOwned(String conversationId,String blockId,long accountId);
+}
